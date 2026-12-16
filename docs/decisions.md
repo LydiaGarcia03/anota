@@ -4,6 +4,12 @@ Newest first. Add the date, the decision and the reason. Don't reopen one withou
 
 ## 2026-12-16
 
+- **BlockNote 0.58 with Yjs 13** through `withCollaboration` from `@blocknote/core/yjs`, plus `y-prosemirror` (MIT, a required peer). Rejected for now: `@blocknote/core/y` (Yjs 14, still a release candidate).
+- **Toggle open/closed state** moved from BlockNote's `toggle-<id>` keys to `anota.openToggles` (shared origin with Tabi).
+- **New pages get a first block with a random id**: BlockNote would give every page `initialBlockId`.
+- **Emoji names in English only**; the other languages are left out of the offline cache.
+- **Page icons**: line icons in a color, or emojis. No icon shows a gray page in the tree and breadcrumb. Tree rows show "+" and "⋯" on hover.
+
 - **MVP = phases 1 to 5** of the roadmap. Databases come right after.
 - **Two-way merge with Yjs, one Drive file per page.** Notes change far more often than Tabi's trips; asking "this device or Drive?" at each conflict would tire User.
 

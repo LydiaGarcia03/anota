@@ -12,14 +12,14 @@ How User takes notes today (seen in her current app, with her permission): deep 
 
 ## Phase 1: Pages and editor
 
-- [ ] Spike first: one BlockNote editor bound to a Y.Doc, saved in Dexie and restored after a reload. Confirm the collaboration API of the installed version and that collapsible headings work. Report to User before going on.
-- [ ] Page tree in the sidebar: create, rename, nest without limit, expand/collapse, reorder and move by drag and "Move to"
-- [ ] Page: icon, title, breadcrumb, hash routing
-- [ ] Blocks: text, headings 1 to 4, collapsible headings 1 to 3, bulleted, numbered and to-do lists, toggle, callout, quote, divider, code, simple table, link to page
-- [ ] `/` menu and Markdown shortcuts (`#`, `-`, `1.`, `[]`, `>`, ```` ``` ````)
-- [ ] Block handle menu: turn into, color, duplicate, move to, copy link, delete
-- [ ] Creating a page inside a page adds its link there
-- [ ] Autosave with no save button; light and dark themes
+- [x] Spike first: one BlockNote editor bound to a Y.Doc, saved in Dexie and restored after a reload. Confirm the collaboration API of the installed version and that collapsible headings work. Report to User before going on.
+- [x] Page tree in the sidebar: create, rename, nest without limit, expand/collapse, reorder and move by drag and "Move to"
+- [x] Page: icon, title, breadcrumb, hash routing
+- [x] Blocks: text, headings 1 to 4, collapsible headings 1 to 3, bulleted, numbered and to-do lists, toggle, callout, quote, divider, code, simple table, link to page
+- [x] `/` menu and Markdown shortcuts (`#`, `-`, `1.`, `[]`, `>`, ```` ``` ```` followed by a space)
+- [x] Block handle menu: turn into, color, duplicate, move to, copy link, delete
+- [x] Creating a page inside a page adds its link there
+- [x] Autosave with no save button; light and dark themes
 
 ## Phase 2: Finding and keeping safe
 
