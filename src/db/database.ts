@@ -1,0 +1,44 @@
+import Dexie, { type EntityTable } from 'dexie'
+
+// docs/architecture.md. Version 1 is not deployed yet; once it ships, every schema change
+// goes in a new version with its upgrade (.claude/rules/data.md).
+
+/** One Y.Doc per page, encoded as a single update. The source of truth. */
+export interface StoredDoc {
+  pageId: string
+  update: Uint8Array
+  updatedAt: number
+}
+
+export type PageKind = 'page' | 'database'
+
+/** Index derived from a page's Y.Doc `meta` and content. Never written on its own. */
+export interface PageRow {
+  id: string
+  title: string
+  /** '' (none), an emoji, or `icon:<name>:<color>` for a line icon. */
+  icon: string
+  /** '' at the top level. */
+  parentId: string
+  order: string
+  kind: PageKind
+  favorite: boolean
+  createdAt: number
+  /** When the page last changed parent or position: breaks a cycle made by two devices. */
+  movedAt: number
+  /** 0 while not in the trash. */
+  trashedAt: number
+  updatedAt: number
+  /** Plain text of the content, for search. */
+  text: string
+}
+
+export const db = new Dexie('anota') as Dexie & {
+  docs: EntityTable<StoredDoc, 'pageId'>
+  pages: EntityTable<PageRow, 'id'>
+}
+
+db.version(1).stores({
+  docs: 'pageId',
+  pages: 'id, parentId, updatedAt',
+})
