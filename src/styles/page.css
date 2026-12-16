@@ -1,0 +1,97 @@
+/* A page: icon, title and blocks in a 760 px column (docs/design.md). */
+.page {
+  max-width: calc(760px + 2 * 54px);
+  margin: 0 auto;
+  padding-top: 48px;
+}
+
+.page-header {
+  padding: 0 54px 8px;
+}
+
+.page-icon-button {
+  display: block;
+  margin: 0 0 8px -4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+
+.page-icon-button:hover {
+  background: var(--hover);
+}
+
+.add-icon-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.page-header:hover .add-icon-button,
+.add-icon-button:focus-visible {
+  opacity: 1;
+}
+
+.add-icon-button:hover {
+  background: var(--hover);
+}
+
+.page-title {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+  resize: none;
+  field-sizing: content;
+  overflow: hidden;
+}
+
+.page-title::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.page-title:focus-visible {
+  outline: none;
+}
+
+.page-loading {
+  padding: 48px 54px;
+  color: var(--muted);
+}
+
+@media (max-width: 599px) {
+  .page {
+    padding-top: 24px;
+  }
+
+  .page-header,
+  .page-loading {
+    padding-inline: 24px;
+  }
+
+  .page-title {
+    font-size: 30px;
+  }
+
+  /* No hover on touch. */
+  .add-icon-button {
+    opacity: 1;
+    min-height: 44px;
+  }
+}

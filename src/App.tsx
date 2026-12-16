@@ -1,10 +1,57 @@
-// Placeholder until Phase 1 (docs/roadmap.md): proves the setup builds, deploys and installs.
+import { useEffect, useState } from 'react'
+import { PagePicker } from './components/PagePicker'
+import { Sidebar } from './components/sidebar/Sidebar'
+import { Toast } from './components/Toast'
+import { TopBar } from './components/TopBar'
+import { usePageTree } from './db/hooks'
+import { ancestorsOf } from './db/tree'
+import { HomeScreen } from './pages/HomeScreen'
+import { PageScreen } from './pages/PageScreen'
+import { PagesContext } from './pagesContext'
+import { expandedPages, sidebarHidden } from './prefs'
+import { parseRoute, useHash } from './router'
+
 export default function App() {
+  const tree = usePageTree()
+  const route = parseRoute(useHash())
+  const hidden = sidebarHidden.use()
+  // On the phone the sidebar opens over the page.
+  const [navOpen, setNavOpen] = useState(false)
+  const pageId = route.name === 'page' ? route.pageId : undefined
+  const page = pageId ? tree?.byId.get(pageId) : undefined
+
+  // The open page is always visible in the tree.
+  useEffect(() => {
+    if (!tree || !pageId) return
+    const ancestors = ancestorsOf(tree, pageId).map((row) => row.id)
+    const expanded = expandedPages.get()
+    const missing = ancestors.filter((id) => !expanded.includes(id))
+    if (missing.length) expandedPages.set([...expanded, ...missing])
+  }, [tree, pageId])
+
+  useEffect(() => {
+    document.title = page ? `${page.title || 'Untitled'} · ${__APP__.name}` : __APP__.name
+  }, [page])
+
+  if (!tree) return null
+
   return (
-    <main className="placeholder">
-      <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="96" height="96" />
-      <h1>{__APP__.name}</h1>
-      <p>Setup is working. v{__APP__.version}</p>
-    </main>
+    <PagesContext.Provider value={tree}>
+      <div className={`app${hidden ? ' sidebar-hidden' : ''}${navOpen ? ' nav-open' : ''}`}>
+        <Sidebar currentId={pageId} onNavigate={() => setNavOpen(false)} />
+        <button type="button" className="nav-scrim" aria-label="Close sidebar" tabIndex={-1} onClick={() => setNavOpen(false)} />
+        <main className="main">
+          <TopBar pageId={page ? pageId : undefined} onOpenNav={() => setNavOpen(true)} />
+          {/* Only a page in the index opens: an unknown id never creates an empty page. */}
+          {route.name === 'page' && page && !page.trashedAt ? (
+            <PageScreen key={route.pageId} pageId={route.pageId} blockId={route.blockId} />
+          ) : (
+            <HomeScreen notFound={route.name === 'page'} />
+          )}
+        </main>
+      </div>
+      <PagePicker />
+      <Toast />
+    </PagesContext.Provider>
   )
 }

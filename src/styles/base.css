@@ -20,6 +20,8 @@
   --pink: #e2a0b4;
   --pink-bg: #402a32;
   --code-bg: #131516;
+  --shadow: rgb(0 0 0 / 45%);
+  --scrim: rgb(0 0 0 / 50%);
 }
 
 [data-theme='light'] {
@@ -42,6 +44,8 @@
   --pink: #96405a;
   --pink-bg: #f9e5eb;
   --code-bg: #f3f4f2;
+  --shadow: rgb(15 20 20 / 14%);
+  --scrim: rgb(15 20 20 / 30%);
 }
 
 *,
@@ -62,22 +66,92 @@ body {
   outline-offset: 1px;
 }
 
-/* Placeholder page: delete with it in Phase 1. */
-.placeholder {
-  min-height: 100dvh;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 8px;
-  padding: 24px;
-  text-align: center;
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
-.placeholder h1,
-.placeholder p {
-  margin: 0;
+button {
+  cursor: pointer;
 }
 
-.placeholder p {
+kbd {
+  font: inherit;
+  font-size: 12px;
   color: var(--muted);
+}
+
+.icon {
+  flex: none;
+  display: block;
+}
+
+/* A square button with only an icon (it has an aria-label). */
+.icon-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+}
+
+.icon-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.text-button {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.text-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.page-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+}
+
+.page-icon-emoji {
+  line-height: 1;
+}
+
+@media (max-width: 599px) {
+  .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .text-button,
+  .primary-button {
+    font-size: 16px;
+  }
 }

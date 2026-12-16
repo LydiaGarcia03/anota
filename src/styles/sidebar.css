@@ -1,0 +1,219 @@
+/* Sidebar and page tree (docs/mock/01-page-toggles.png). */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  border-right: 1px solid var(--line);
+  background: var(--side);
+  font-size: 14px;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px 12px 6px;
+}
+
+.brand {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sidebar-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 4px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sidebar-section-title .icon-button {
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+}
+
+.sidebar-section-title:hover .icon-button,
+.sidebar-section-title .icon-button:focus-visible {
+  opacity: 1;
+}
+
+.tree,
+.tree ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 30px;
+  padding-right: 4px;
+  border-radius: 6px;
+}
+
+.tree-row:hover {
+  background: var(--hover);
+}
+
+.tree-row.is-current {
+  background: var(--selected);
+  font-weight: 600;
+}
+
+.tree-toggle,
+.tree-toggle-space {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+}
+
+.tree-toggle:hover {
+  background: var(--selected);
+}
+
+.tree-toggle .icon {
+  transition: transform 0.15s;
+}
+
+.tree-toggle .icon.is-open {
+  transform: rotate(90deg);
+}
+
+.tree-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tree-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-title.is-untitled {
+  color: var(--muted);
+}
+
+.tree-rename {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 4px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--bg);
+}
+
+.tree-actions {
+  display: none;
+  gap: 2px;
+}
+
+.tree-actions .icon-button {
+  width: 22px;
+  height: 22px;
+}
+
+.tree-row:hover .tree-actions,
+.tree-row:focus-within .tree-actions {
+  display: flex;
+}
+
+/* Where a dragged page will go. */
+.tree-row.drop-inside {
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.tree-row.drop-before::before,
+.tree-row.drop-after::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+.tree-row.drop-before::before {
+  top: -1px;
+}
+
+.tree-row.drop-after::after {
+  bottom: -1px;
+}
+
+.tree-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  text-align: left;
+}
+
+.tree-empty:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+@media (max-width: 599px) {
+  .sidebar {
+    font-size: 16px;
+  }
+
+  .tree-row {
+    min-height: 44px;
+  }
+
+  .tree-toggle,
+  .tree-toggle-space {
+    width: 32px;
+    height: 44px;
+  }
+
+  /* No hover on touch: the actions are always there. */
+  .tree-actions,
+  .sidebar-section-title .icon-button {
+    display: flex;
+    opacity: 1;
+  }
+
+  .tree-actions .icon-button,
+  .sidebar-section-title .icon-button {
+    width: 36px;
+    height: 44px;
+  }
+}

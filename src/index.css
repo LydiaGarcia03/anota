@@ -1,2 +1,7 @@
 /* Only imports: each area has its own file in src/styles (later files win). */
 @import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/sidebar.css';
+@import './styles/page.css';
+@import './styles/editor.css';
+@import './styles/overlays.css';
