@@ -4,6 +4,8 @@ import type { UiIconName } from '../components/icons/paths'
 import { askConfirm, showToast } from '../components/overlays'
 import { Menu } from '../components/Popover'
 import { backupFileName, BackupError, exportBackup, importBackup, readBackup } from '../db/backup'
+import { download } from '../download'
+import { openPage } from '../router'
 import { setTheme, useThemeChoice, type ThemeChoice } from '../theme'
 
 // Settings (docs/mock/09-settings-sync.png). Google Drive sync comes in Phase 5 and
@@ -24,15 +26,6 @@ function Row({ icon, title, text, children }: { icon: UiIconName; title: string;
 
 const themeNames: Record<ThemeChoice, string> = { system: 'Same as the device', light: 'Light', dark: 'Dark' }
 
-function download(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
 export function SettingsScreen() {
   const theme = useThemeChoice()
   const [themeMenu, setThemeMenu] = useState<HTMLElement>()
@@ -51,8 +44,33 @@ export function SettingsScreen() {
     }
   }
 
-  const onFile = async (file: File | undefined) => {
-    if (!file) return
+  /** Each Markdown file becomes a new page at the top level; nothing existing changes. */
+  const onMarkdown = async (files: File[]) => {
+    setBusy(true)
+    const ids: string[] = []
+    try {
+      const { importMarkdown } = await import('../editor/markdown')
+      for (const file of files) ids.push(await importMarkdown(file.name, await file.text()))
+      showToast(`Imported ${ids.length} ${ids.length === 1 ? 'page' : 'pages'}`)
+      if (ids.length === 1) openPage(ids[0])
+    } catch (error) {
+      console.error('Markdown import failed', error)
+      showToast(ids.length ? `The import stopped after ${ids.length} ${ids.length === 1 ? 'page' : 'pages'}` : 'Could not import this file')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const onFiles = (list: FileList | null) => {
+    const files = [...(list ?? [])]
+    if (!files.length) return
+    const backups = files.filter((file) => /\.json$/i.test(file.name))
+    if (!backups.length) return void onMarkdown(files)
+    if (files.length > 1) return showToast('Choose one backup at a time, or only Markdown files')
+    void onBackup(backups[0])
+  }
+
+  const onBackup = async (file: File) => {
     setBusy(true)
     try {
       const plan = await readBackup(file)
@@ -96,17 +114,18 @@ export function SettingsScreen() {
             Export
           </button>
         </Row>
-        <Row icon="file" title="Import" text="An Anota backup. Pages already here are merged, never replaced.">
+        <Row icon="file" title="Import" text="Markdown or an Anota backup. Pages already here are merged, never replaced.">
           <button type="button" className="secondary-button" disabled={busy} onClick={() => fileInput.current?.click()}>
             Import
           </button>
           <input
             ref={fileInput}
             type="file"
-            accept=".json,application/json"
+            accept=".json,.md,.markdown,.txt,application/json,text/markdown,text/plain"
+            multiple
             hidden
             onChange={(event) => {
-              void onFile(event.target.files?.[0])
+              onFiles(event.target.files)
               // The same file can be chosen again.
               event.target.value = ''
             }}

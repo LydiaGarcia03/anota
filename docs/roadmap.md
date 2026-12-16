@@ -27,7 +27,7 @@ How User takes notes today (seen in her current app, with her permission): deep 
 - [x] Recents and favorites
 - [x] Trash: restore, delete forever (with a second tap)
 - [x] Backup: export and import one file with everything; import never overwrites without asking
-- [ ] Export a page as Markdown; import Markdown
+- [x] Export a page as Markdown; import Markdown
 - [ ] Floating outline of the page's headings; preview on hover of a page link
 
 ## Phase 3: Photos

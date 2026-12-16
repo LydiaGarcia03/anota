@@ -1,8 +1,21 @@
 import { createPage, deletePageForever, movePage, restorePage, trashPage } from '../db/pages'
 import { isInside, type PageTree } from '../db/tree'
+import { download } from '../download'
 import { setExpanded } from '../prefs'
 import { openPage, pageUrl } from '../router'
 import { askConfirm, pickPage, showToast } from './overlays'
+
+/** Downloads the page as a Markdown file. */
+export async function exportPageMarkdown(pageId: string) {
+  try {
+    const { pageToMarkdown, markdownFileName } = await import('../editor/markdown')
+    const { title, markdown } = await pageToMarkdown(pageId)
+    download(new Blob([markdown], { type: 'text/markdown' }), markdownFileName(title))
+  } catch (error) {
+    console.error('Markdown export failed', error)
+    showToast('Could not export the page')
+  }
+}
 
 export async function copyPageLink(pageId: string) {
   try {

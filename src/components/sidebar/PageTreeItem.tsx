@@ -6,7 +6,7 @@ import { expandedPages, setExpanded } from '../../prefs'
 import { pageHref } from '../../router'
 import { Icon, PageIcon } from '../icons/Icon'
 import { IconPicker } from '../IconPicker'
-import { addPage, choosePageParent, copyPageLink, moveToTrash } from '../pageActions'
+import { addPage, choosePageParent, copyPageLink, exportPageMarkdown, moveToTrash } from '../pageActions'
 import { Menu } from '../Popover'
 import { currentDrag, dropPlacement, dropZone, endDrag, startDrag, type DropZone } from './treeDrag'
 
@@ -141,6 +141,7 @@ export function PageTreeItem({ page, depth, currentId }: PageTreeItemProps) {
             { label: 'Add page inside', icon: <Icon name="plus" />, onSelect: () => void addPage(page.id) },
             { label: 'Copy link', icon: <Icon name="link" />, onSelect: () => void copyPageLink(page.id) },
             { label: 'Move to', icon: <Icon name="arrowRight" />, onSelect: () => choosePageParent(tree, page.id) },
+            { label: 'Export as Markdown', icon: <Icon name="download" />, onSelect: () => void exportPageMarkdown(page.id) },
             { label: 'Move to Trash', icon: <Icon name="trash" />, onSelect: () => void moveToTrash(page.id) },
           ]}
         />

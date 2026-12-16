@@ -7,7 +7,7 @@ import { sidebarHidden } from '../prefs'
 import { pageHref } from '../router'
 import { setTheme, useIsDark } from '../theme'
 import { Icon, PageIcon } from './icons/Icon'
-import { choosePageParent, copyPageLink, moveToTrash } from './pageActions'
+import { choosePageParent, copyPageLink, exportPageMarkdown, moveToTrash } from './pageActions'
 import { Menu } from './Popover'
 
 interface TopBarProps {
@@ -86,6 +86,7 @@ export function TopBar({ pageId, screen, onOpenNav }: TopBarProps) {
           actions={[
             { label: 'Copy link', icon: <Icon name="link" />, onSelect: () => void copyPageLink(page.id) },
             { label: 'Move to', icon: <Icon name="arrowRight" />, onSelect: () => choosePageParent(tree, page.id) },
+            { label: 'Export as Markdown', icon: <Icon name="download" />, onSelect: () => void exportPageMarkdown(page.id) },
             { label: 'Move to Trash', icon: <Icon name="trash" />, onSelect: () => void moveToTrash(page.id) },
           ]}
         />
