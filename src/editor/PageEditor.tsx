@@ -18,6 +18,8 @@ interface PageEditorProps {
   theme: 'light' | 'dark'
   /** A block to scroll to and highlight (from a block link). */
   blockId?: string
+  /** False for a page in the trash. */
+  editable?: boolean
   /** Gets the editor, e.g. so the title can move the cursor into it. */
   onReady?: (editor: AnotaEditor) => void
 }
@@ -53,7 +55,7 @@ function writeAtEnd(editor: AnotaEditor) {
 }
 
 /** BlockNote bound to the page's Y.Doc: its `content` fragment is the source of truth. */
-export function PageEditor({ pageId, doc, theme, blockId, onReady }: PageEditorProps) {
+export function PageEditor({ pageId, doc, theme, blockId, editable = true, onReady }: PageEditorProps) {
   const editor = useCreateBlockNote(
     withCollaboration({
       schema,
@@ -93,6 +95,7 @@ export function PageEditor({ pageId, doc, theme, blockId, onReady }: PageEditorP
       <BlockNoteView
         editor={editor}
         theme={theme}
+        editable={editable}
         className="page-editor"
         slashMenu={false}
         sideMenu={false}
@@ -105,7 +108,7 @@ export function PageEditor({ pageId, doc, theme, blockId, onReady }: PageEditorP
         <SideMenuController sideMenu={(props) => <SideMenu {...props} dragHandleMenu={BlockActionsMenu} />} />
       </BlockNoteView>
       {/* Clicking below the last block writes after it, as in Notion. */}
-      <div className="editor-tail" aria-hidden="true" onClick={() => writeAtEnd(editor)} />
+      {editable && <div className="editor-tail" aria-hidden="true" onClick={() => writeAtEnd(editor)} />}
     </EditorPageContext.Provider>
   )
 }

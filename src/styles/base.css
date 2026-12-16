@@ -19,6 +19,8 @@
   --green-bg: #233529;
   --pink: #e2a0b4;
   --pink-bg: #402a32;
+  --danger: #f0928a;
+  --danger-bg: #4a2523;
   --code-bg: #131516;
   --shadow: rgb(0 0 0 / 45%);
   --scrim: rgb(0 0 0 / 50%);
@@ -43,6 +45,8 @@
   --green-bg: #e1f0e5;
   --pink: #96405a;
   --pink-bg: #f9e5eb;
+  --danger: #b3261e;
+  --danger-bg: #fbe4e2;
   --code-bg: #f3f4f2;
   --shadow: rgb(15 20 20 / 14%);
   --scrim: rgb(15 20 20 / 30%);
@@ -143,6 +147,29 @@ kbd {
   font-weight: 500;
 }
 
+.secondary-button,
+.danger-button {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.secondary-button:hover {
+  background: var(--hover);
+}
+
+.danger-button {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.danger-button:hover {
+  background: var(--danger-bg);
+}
+
 .page-icon {
   flex: none;
   display: inline-grid;
@@ -160,7 +187,15 @@ kbd {
   }
 
   .text-button,
-  .primary-button {
+  .primary-button,
+  .secondary-button,
+  .danger-button {
     font-size: 16px;
+  }
+
+  .primary-button,
+  .secondary-button,
+  .danger-button {
+    min-height: 44px;
   }
 }

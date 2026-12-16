@@ -1,13 +1,14 @@
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { setFavorite } from '../db/pages'
-import { ancestorsOf } from '../db/tree'
+import { ancestorsOf, isInTrash } from '../db/tree'
 import { timeAgo, useNow } from '../format'
 import { usePages } from '../pagesContext'
 import { sidebarHidden } from '../prefs'
-import { pageHref, pageUrl } from '../router'
+import { pageHref } from '../router'
 import { setTheme, useIsDark } from '../theme'
 import { Icon, PageIcon } from './icons/Icon'
-import { showToast } from './overlays'
+import { choosePageParent, copyPageLink, moveToTrash } from './pageActions'
+import { Menu } from './Popover'
 
 interface TopBarProps {
   pageId?: string
@@ -24,15 +25,8 @@ export function TopBar({ pageId, onOpenNav }: TopBarProps) {
   const page = pageId ? tree.byId.get(pageId) : undefined
   const trail = page ? [...ancestorsOf(tree, page.id), page] : []
 
-  const copyLink = async () => {
-    if (!pageId) return
-    try {
-      await navigator.clipboard.writeText(pageUrl(pageId))
-      showToast('Link copied')
-    } catch {
-      showToast('Could not copy the link')
-    }
-  }
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement>()
+  const inTrash = page ? isInTrash(tree, page.id) : false
 
   return (
     <header className="topbar">
@@ -43,7 +37,7 @@ export function TopBar({ pageId, onOpenNav }: TopBarProps) {
         {trail.map((row, index) => (
           <Fragment key={row.id}>
             {index > 0 && <span className="breadcrumb-separator">/</span>}
-            <a className="breadcrumb-item" href={pageHref(row.id)} aria-current={row.id === pageId ? 'page' : undefined}>
+            <a className="breadcrumb-item" href={pageHref(row.id)} draggable={false} aria-current={row.id === pageId ? 'page' : undefined}>
               <PageIcon icon={row.icon} size={14} />
               <span>{row.title || 'Untitled'}</span>
             </a>
@@ -55,11 +49,11 @@ export function TopBar({ pageId, onOpenNav }: TopBarProps) {
         <Icon name={isDark ? 'sun' : 'moon'} />
       </button>
       {page && (
-        <button type="button" className="icon-button" aria-label="Copy link to page" title="Copy link" onClick={() => void copyLink()}>
+        <button type="button" className="icon-button" aria-label="Copy link to page" title="Copy link" onClick={() => void copyPageLink(page.id)}>
           <Icon name="link" />
         </button>
       )}
-      {page && (
+      {page && !inTrash && (
         <button
           type="button"
           className={page.favorite ? 'icon-button is-favorite' : 'icon-button'}
@@ -70,6 +64,23 @@ export function TopBar({ pageId, onOpenNav }: TopBarProps) {
         >
           <Icon name="star" />
         </button>
+      )}
+      {page && !inTrash && (
+        <button type="button" className="icon-button" aria-label="More actions for this page" title="Move, delete and more" onClick={(event) => setMenuAnchor(event.currentTarget)}>
+          <Icon name="more" />
+        </button>
+      )}
+      {page && menuAnchor && (
+        <Menu
+          anchor={menuAnchor}
+          label="Page actions"
+          onClose={() => setMenuAnchor(undefined)}
+          actions={[
+            { label: 'Copy link', icon: <Icon name="link" />, onSelect: () => void copyPageLink(page.id) },
+            { label: 'Move to', icon: <Icon name="arrowRight" />, onSelect: () => choosePageParent(tree, page.id) },
+            { label: 'Move to Trash', icon: <Icon name="trash" />, onSelect: () => void moveToTrash(page.id) },
+          ]}
+        />
       )}
     </header>
   )

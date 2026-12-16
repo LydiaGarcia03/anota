@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 
-// docs/architecture.md. Version 1 is not deployed yet; once it ships, every schema change
-// goes in a new version with its upgrade (.claude/rules/data.md).
+// docs/architecture.md. Every schema change goes in a new version with its upgrade; never
+// edit a version that may already exist on a device (.claude/rules/data.md).
 
 /** One Y.Doc per page, encoded as a single update. The source of truth. */
 export interface StoredDoc {
@@ -41,12 +41,24 @@ export interface SearchBlock {
   text: string
 }
 
+/** A page deleted forever: sync (Phase 5) deletes it on the other devices from this list. */
+export interface DeletedPage {
+  id: string
+  deletedAt: number
+}
+
 export const db = new Dexie('anota') as Dexie & {
   docs: EntityTable<StoredDoc, 'pageId'>
   pages: EntityTable<PageRow, 'id'>
+  deleted: EntityTable<DeletedPage, 'id'>
 }
 
 db.version(1).stores({
   docs: 'pageId',
   pages: 'id, parentId, updatedAt',
+})
+
+// Adds the list of pages deleted forever. Nothing to move: the table starts empty.
+db.version(2).stores({
+  deleted: 'id',
 })

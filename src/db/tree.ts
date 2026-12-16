@@ -64,6 +64,18 @@ export function buildTree(rows: PageRow[]): PageTree {
 /** Every page shown in the tree: not in the trash, nor inside a page in the trash. */
 export const shownPages = (tree: PageTree): PageRow[] => [...tree.childrenOf.values()].flat()
 
+/** Whether the page is in the trash, itself or inside a page in the trash. */
+export function isInTrash(tree: PageTree, id: string): boolean {
+  for (let current: string | undefined = id; current; current = tree.parentOf.get(current)) {
+    if (tree.byId.get(current)?.trashedAt) return true
+  }
+  return false
+}
+
+/** Pages in the trash, the most recently trashed first (pages inside them are not listed). */
+export const trashedPages = (tree: PageTree): PageRow[] =>
+  [...tree.byId.values()].filter((row) => row.trashedAt > 0).sort((a, b) => b.trashedAt - a.trashedAt)
+
 /** The page's ancestors, from the top level down (not including the page). */
 export function ancestorsOf(tree: PageTree, id: string): PageRow[] {
   const list: PageRow[] = []

@@ -277,7 +277,138 @@
   min-width: 0;
 }
 
+/* Trash panel (opened from the sidebar, as in Notion) */
+.trash-panel {
+  width: 420px;
+  padding: 0;
+}
+
+.trash-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--muted);
+}
+
+.trash-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+
+.trash-search input:focus-visible {
+  outline: none;
+}
+
+.trash-search:focus-within {
+  border-color: var(--accent);
+}
+
+.trash-list {
+  max-height: 50vh;
+  margin: 0;
+  padding: 0 6px 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.trash-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 4px;
+  border-radius: 6px;
+}
+
+.trash-row:hover {
+  background: var(--hover);
+}
+
+.trash-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.trash-text {
+  display: grid;
+  min-width: 0;
+}
+
+.trash-title,
+.trash-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trash-path {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.trash-empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Confirmation before something that can't be undone */
+.overlay-center {
+  align-items: center;
+  padding-top: 16px;
+}
+
+.confirm {
+  width: min(400px, 100%);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--pop);
+  box-shadow: 0 16px 48px var(--shadow);
+  text-align: center;
+}
+
+.confirm h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.confirm p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.confirm-buttons {
+  display: grid;
+  gap: 8px;
+}
+
 @media (max-width: 599px) {
+  .trash-panel {
+    width: calc(100vw - 16px);
+  }
+
+  .trash-link {
+    min-height: 44px;
+  }
+
   .popover {
     font-size: 16px;
   }

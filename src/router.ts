@@ -20,6 +20,10 @@ export function openPage(pageId: string, blockId?: string) {
   location.hash = pageHref(pageId, blockId)
 }
 
+export function openHome() {
+  location.hash = '#/'
+}
+
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange)
   return () => window.removeEventListener('hashchange', onChange)

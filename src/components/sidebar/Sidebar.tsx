@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { shownPages } from '../../db/tree'
 import { usePages } from '../../pagesContext'
 import { recentPages, sidebarHidden } from '../../prefs'
 import { Icon } from '../icons/Icon'
 import { openSearch } from '../overlays'
 import { addPage } from '../pageActions'
+import { TrashPanel } from '../TrashPanel'
 import { PageList } from './PageList'
 import { PageTreeItem } from './PageTreeItem'
 
@@ -14,6 +15,7 @@ const RECENTS_SHOWN = 3
 export function Sidebar({ currentId, onNavigate }: { currentId?: string; onNavigate: () => void }) {
   const tree = usePages()
   const recentIds = recentPages.use()
+  const [trashAnchor, setTrashAnchor] = useState<HTMLElement>()
   const topLevel = tree.childrenOf.get('') ?? []
   const { recents, favorites } = useMemo(() => {
     const shown = new Map(shownPages(tree).map((page) => [page.id, page]))
@@ -67,6 +69,14 @@ export function Sidebar({ currentId, onNavigate }: { currentId?: string; onNavig
           </button>
         )}
       </nav>
+
+      <div className="sidebar-footer">
+        <button type="button" className="sidebar-item" aria-expanded={!!trashAnchor} onClick={(event) => setTrashAnchor(event.currentTarget)}>
+          <Icon name="trash" />
+          <span>Trash</span>
+        </button>
+      </div>
+      {trashAnchor && <TrashPanel anchor={trashAnchor} onClose={() => setTrashAnchor(undefined)} />}
     </aside>
   )
 }

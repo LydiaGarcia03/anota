@@ -44,11 +44,22 @@ export function Popover({ anchor, onClose, label, className, role = 'dialog', ch
     const first = panel?.querySelector<HTMLElement>('[autofocus], input, button, [tabindex="0"]')
     ;(first ?? panel)?.focus()
     const onPointerDown = (event: PointerEvent) => {
-      if (!panel?.contains(event.target as Node)) closeRef.current()
+      const target = event.target as Element
+      // A confirmation asked from inside the popover doesn't close it.
+      if (!panel?.contains(target) && !target.closest?.('[data-confirm]')) closeRef.current()
+    }
+    // Esc also works when the focus stayed outside (e.g. after a right click).
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[data-confirm]')) {
+        event.preventDefault()
+        closeRef.current()
+      }
     }
     document.addEventListener('pointerdown', onPointerDown, true)
+    document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, true)
+      document.removeEventListener('keydown', onKeyDown)
       // Unless something else took the focus (e.g. a dialog opened from this menu).
       const active = document.activeElement
       const lost = !active || active === document.body || !!panel?.contains(active)

@@ -1,9 +1,9 @@
 import { appendBlocks, findBlockXml, hasPageLink, newBlockXml, removePageLinks } from './blocksXml'
 import { db } from './database'
-import { acquireDoc, changeDoc, createDoc, releaseDoc } from './docs'
+import { acquireDoc, changeDoc, createDoc, forgetDocs, releaseDoc } from './docs'
 import { orderBetween } from './order'
 import { contentOf, writeMeta } from './pageMeta'
-import { buildTree, isInside } from './tree'
+import { buildTree, isInside, isInTrash } from './tree'
 
 // Everything that changes pages goes through here (components never call Dexie directly).
 
@@ -94,6 +94,52 @@ export async function movePage(id: string, placement: Placement): Promise<boolea
     }
   }
   return true
+}
+
+/** Moves a page, with the pages inside it, to the trash. Its link in the parent is hidden meanwhile. */
+export function trashPage(id: string) {
+  return changeDoc(id, (doc) => writeMeta(doc, { trashedAt: Date.now() }))
+}
+
+/**
+ * Takes a page out of the trash. If the page it was in is still in the trash, it goes to the
+ * top level instead, so it can be seen.
+ */
+export async function restorePage(id: string) {
+  await changeDoc(id, (doc) => writeMeta(doc, { trashedAt: 0 }))
+  const tree = await currentTree()
+  const parentId = tree.parentOf.get(id)
+  if (parentId && isInTrash(tree, parentId)) await movePage(id, { parentId: '' })
+}
+
+/**
+ * Deletes a page and every page inside it, for good: their docs and index rows go, the link in
+ * the parent is removed, and the ids are kept in `deleted` for sync.
+ */
+export async function deletePageForever(id: string) {
+  const rows = await db.pages.toArray()
+  const ids = new Set([id])
+  // Every page whose parent is being deleted, at any depth.
+  for (let grew = true; grew; ) {
+    grew = false
+    for (const row of rows) {
+      if (!ids.has(row.id) && ids.has(row.parentId)) {
+        ids.add(row.id)
+        grew = true
+      }
+    }
+  }
+  const parentId = rows.find((row) => row.id === id)?.parentId
+  const now = Date.now()
+  await forgetDocs([...ids])
+  await db.transaction('rw', db.docs, db.pages, db.deleted, async () => {
+    await db.docs.bulkDelete([...ids])
+    await db.pages.bulkDelete([...ids])
+    await db.deleted.bulkPut([...ids].map((deletedId) => ({ id: deletedId, deletedAt: now })))
+  })
+  if (parentId && !ids.has(parentId) && rows.some((row) => row.id === parentId)) {
+    await changeDoc(parentId, (doc) => removePageLinks(contentOf(doc), id))
+  }
 }
 
 /**

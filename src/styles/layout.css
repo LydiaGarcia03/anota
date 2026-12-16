@@ -106,12 +106,28 @@
 }
 
 .toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--pop);
   box-shadow: 0 6px 20px var(--shadow);
   font-size: 14px;
+}
+
+.toast-action {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.toast-action:hover {
+  background: var(--hover);
 }
 
 /* Phone: the sidebar opens over the page. Its full design comes in Phase 4. */

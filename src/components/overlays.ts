@@ -72,14 +72,43 @@ export function closeSearch(restoreFocus = true) {
 export interface Toast {
   id: number
   text: string
+  /** A button in the message, e.g. "Undo". */
+  action?: { label: string; onClick: () => void }
 }
 
 export const toast = createStore<Toast | undefined>(undefined)
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 
-/** A short message at the bottom of the screen. */
-export function showToast(text: string) {
+/** A short message at the bottom of the screen. With an action it stays longer. */
+export function showToast(text: string, action?: Toast['action']) {
   if (toastTimer) clearTimeout(toastTimer)
-  toast.set({ id: Date.now(), text })
-  toastTimer = setTimeout(() => toast.set(undefined), 2500)
+  toast.set({ id: Date.now(), text, action })
+  toastTimer = setTimeout(() => toast.set(undefined), action ? 6000 : 2500)
+}
+
+export function hideToast() {
+  if (toastTimer) clearTimeout(toastTimer)
+  toast.set(undefined)
+}
+
+export interface ConfirmRequest {
+  title: string
+  text?: string
+  /** The button that does it, e.g. "Delete forever". Shown as dangerous. */
+  confirmLabel: string
+  onConfirm: () => void
+}
+
+export const confirmDialog = createStore<{ request: ConfirmRequest; opener: HTMLElement | null } | undefined>(undefined)
+
+/** Asks before doing something that can't be undone. */
+export function askConfirm(request: ConfirmRequest) {
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  confirmDialog.set({ request, opener })
+}
+
+export function closeConfirm() {
+  const open = confirmDialog.get()
+  confirmDialog.set(undefined)
+  if (open?.opener?.isConnected) open.opener.focus()
 }

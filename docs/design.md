@@ -20,7 +20,7 @@ Approved by User for the MVP (2026-12-15). The images in `docs/mock/` are the re
 
 ## Tokens
 
-Colors are CSS variables in `src/styles/base.css`, with the same names in both themes: surfaces (`--bg`, `--side`, `--pop`), lines and states (`--line`, `--hover`, `--selected`), text (`--text`, `--muted`), accent (`--accent`, `--accent-bg`, `--on-accent`) and tags (`--blue`, `--green`, `--pink`, each with `-bg`). Never write a raw color in a component. Text keeps a contrast of at least 4.5:1.
+Colors are CSS variables in `src/styles/base.css`, with the same names in both themes: surfaces (`--bg`, `--side`, `--pop`), lines and states (`--line`, `--hover`, `--selected`), text (`--text`, `--muted`), accent (`--accent`, `--accent-bg`, `--on-accent`), danger for what deletes (`--danger`, `--danger-bg`) and tags (`--blue`, `--green`, `--pink`, each with `-bg`). Never write a raw color in a component. Text keeps a contrast of at least 4.5:1.
 
 Type: Inter for the interface and notes, JetBrains Mono for code, both bundled with the app (no font request, works offline). Until they are, the system font is used.
 

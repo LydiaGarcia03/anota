@@ -18,7 +18,8 @@ export function PageList({ title, pages }: { title: string; pages: PageRow[] }) 
         {pages.map((page) => (
           <li key={page.id}>
             <div className="tree-row" style={{ paddingLeft: 8 }}>
-              <a className="tree-link" href={pageHref(page.id)}>
+              {/* Not draggable: dropped in a page, it would become a plain text link. */}
+              <a className="tree-link" href={pageHref(page.id)} draggable={false}>
                 <PageIcon icon={page.icon} />
                 <span className={page.title ? 'tree-title' : 'tree-title is-untitled'}>{page.title || 'Untitled'}</span>
               </a>

@@ -31,6 +31,7 @@ Dexie database `anota`:
 | --- | --- | --- |
 | `docs` | pageId | The Y.Doc encoded as one update (`Uint8Array`), updatedAt |
 | `pages` | id | Index derived from `meta` (title, icon, parentId, order, kind, favorite, trashedAt, updatedAt) and, for search, the text of each block with its id and type |
+| `deleted` | id | Pages deleted forever and when, so sync deletes them elsewhere (`deleted.json`) |
 | `photos` | id | Blob, type, width, height, size |
 | `sync` | fileName | Drive file id, MD5 and the Yjs state vector at the last sync |
 
@@ -42,6 +43,7 @@ Rules:
 - `order` is a fractional index (a string between its neighbors), so moving a page changes only that page.
 - Two devices can move pages into each other. When the tree has a cycle, the app shows the page of the cycle with the newest move at the top level; nothing disappears.
 - A page whose parent is missing shows at the top level.
+- Trash: `trashedAt` hides the page and the pages inside it; restoring sets it back to 0. "Delete forever" removes the docs and rows of the page and everything inside it, removes its link from the parent, records the ids in `deleted`, and first drops the pages from memory in every tab so no pending save brings them back.
 - The tree and recents read only `pages`. A Y.Doc is loaded only when its page opens.
 - Device preferences (theme, expanded pages, recents) are in localStorage under `anota.*` and don't sync.
 

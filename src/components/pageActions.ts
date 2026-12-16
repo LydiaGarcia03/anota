@@ -1,8 +1,43 @@
-import { createPage, movePage } from '../db/pages'
+import { createPage, deletePageForever, movePage, restorePage, trashPage } from '../db/pages'
 import { isInside, type PageTree } from '../db/tree'
 import { setExpanded } from '../prefs'
-import { openPage } from '../router'
-import { pickPage, showToast } from './overlays'
+import { openPage, pageUrl } from '../router'
+import { askConfirm, pickPage, showToast } from './overlays'
+
+export async function copyPageLink(pageId: string) {
+  try {
+    await navigator.clipboard.writeText(pageUrl(pageId))
+    showToast('Link copied')
+  } catch {
+    showToast('Could not copy the link')
+  }
+}
+
+/** Moves a page to the trash, with "Undo" in the message. */
+export async function moveToTrash(pageId: string) {
+  await trashPage(pageId)
+  showToast('Moved to Trash', { label: 'Undo', onClick: () => void restorePage(pageId) })
+}
+
+export async function restoreFromTrash(pageId: string) {
+  await restorePage(pageId)
+  showToast('Page restored')
+}
+
+/** Asks first, then deletes the page and the pages inside it for good. */
+export function confirmDeleteForever(pageId: string, title: string, onDeleted?: () => void) {
+  askConfirm({
+    title: `Delete “${title || 'Untitled'}” forever?`,
+    text: 'The page and the pages inside it will be deleted. This can’t be undone.',
+    confirmLabel: 'Delete forever',
+    onConfirm: () => {
+      void deletePageForever(pageId).then(() => {
+        showToast('Page deleted')
+        onDeleted?.()
+      })
+    },
+  })
+}
 
 // Page actions shared by the sidebar, the top bar and the home screen.
 

@@ -19,20 +19,44 @@ interface Entry {
   dirty: boolean
   timer?: ReturnType<typeof setTimeout>
   saving: Promise<void>
+  /** Deleted forever: never saved again. */
+  forgotten?: boolean
 }
 
-interface TabMessage {
-  pageId: string
-  update: Uint8Array
-}
+type TabMessage = { pageId: string; update: Uint8Array } | { forget: string[] }
 
 const entries = new Map<string, Entry>()
 const channel = 'BroadcastChannel' in window ? new BroadcastChannel('anota.docs') : undefined
 
 channel?.addEventListener('message', (event: MessageEvent<TabMessage>) => {
+  if ('forget' in event.data) return forgetHere(event.data.forget)
   const entry = entries.get(event.data.pageId)
   if (entry) Y.applyUpdate(entry.doc, event.data.update, FROM_TAB)
 })
+
+/** Returns the saves that were running, to wait for before deleting. */
+function forgetHere(pageIds: string[]): Promise<void>[] {
+  const running: Promise<void>[] = []
+  for (const pageId of pageIds) {
+    const entry = entries.get(pageId)
+    if (!entry) continue
+    if (entry.timer) clearTimeout(entry.timer)
+    entry.forgotten = true
+    entry.dirty = false
+    entries.delete(pageId)
+    running.push(entry.saving)
+  }
+  return running
+}
+
+/**
+ * Drops pages about to be deleted forever from memory, in this tab and the others, so no
+ * save brings them back. Resolves when this tab's running saves are done.
+ */
+export async function forgetDocs(pageIds: string[]): Promise<void> {
+  channel?.postMessage({ forget: pageIds } satisfies TabMessage)
+  await Promise.all(forgetHere(pageIds))
+}
 
 function createEntry(pageId: string, load: boolean): Entry {
   const doc = new Y.Doc()
@@ -43,7 +67,7 @@ function createEntry(pageId: string, load: boolean): Entry {
     })
   }
   doc.on('update', (update: Uint8Array, origin: unknown) => {
-    if (origin === FROM_STORAGE || origin === FROM_TAB) return
+    if (origin === FROM_STORAGE || origin === FROM_TAB || entry.forgotten) return
     channel?.postMessage({ pageId, update } satisfies TabMessage)
     entry.dirty = true
     if (entry.timer) clearTimeout(entry.timer)
@@ -57,12 +81,14 @@ function createEntry(pageId: string, load: boolean): Entry {
 function save(pageId: string, entry: Entry): Promise<void> {
   if (entry.timer) clearTimeout(entry.timer)
   entry.timer = undefined
-  if (!entry.dirty) return entry.saving
+  if (!entry.dirty || entry.forgotten) return entry.saving
   entry.dirty = false
   // Chained, so two saves of the same page never overlap.
   entry.saving = entry.saving
     .then(() =>
       db.transaction('rw', db.docs, db.pages, async () => {
+        // Deleted forever while this save was waiting.
+        if (entry.forgotten) return
         // Merge what is stored first, so a save from another tab is never overwritten.
         const stored = await db.docs.get(pageId)
         if (stored) Y.applyUpdate(entry.doc, stored.update, FROM_STORAGE)

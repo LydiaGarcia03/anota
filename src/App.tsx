@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ConfirmDialog } from './components/ConfirmDialog'
 import { openSearch } from './components/overlays'
 import { PagePicker } from './components/PagePicker'
 import { SearchDialog } from './components/SearchDialog'
@@ -7,7 +8,7 @@ import { Toast } from './components/Toast'
 import { TopBar } from './components/TopBar'
 import { usePageTree } from './db/hooks'
 import { indexMissingText } from './db/search'
-import { ancestorsOf } from './db/tree'
+import { ancestorsOf, isInTrash } from './db/tree'
 import { HomeScreen } from './pages/HomeScreen'
 import { PageScreen } from './pages/PageScreen'
 import { PagesContext } from './pagesContext'
@@ -32,7 +33,8 @@ export default function App() {
     if (missing.length) expandedPages.set([...expanded, ...missing])
   }, [tree, pageId])
 
-  const opened = page && !page.trashedAt ? page.id : undefined
+  const inTrash = tree && page ? isInTrash(tree, page.id) : false
+  const opened = page && !inTrash ? page.id : undefined
   useEffect(() => {
     if (opened) addRecent(opened)
   }, [opened])
@@ -68,8 +70,8 @@ export default function App() {
         <main className="main">
           <TopBar pageId={page ? pageId : undefined} onOpenNav={() => setNavOpen(true)} />
           {/* Only a page in the index opens: an unknown id never creates an empty page. */}
-          {route.name === 'page' && page && !page.trashedAt ? (
-            <PageScreen key={route.pageId} pageId={route.pageId} blockId={route.blockId} />
+          {route.name === 'page' && page ? (
+            <PageScreen key={route.pageId} pageId={route.pageId} blockId={route.blockId} inTrash={inTrash} />
           ) : (
             <HomeScreen notFound={route.name === 'page'} />
           )}
@@ -77,6 +79,7 @@ export default function App() {
       </div>
       <PagePicker />
       <SearchDialog />
+      <ConfirmDialog />
       <Toast />
     </PagesContext.Provider>
   )

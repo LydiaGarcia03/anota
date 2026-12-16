@@ -4,6 +4,11 @@ Newest first. Add the date, the decision and the reason. Don't reopen one withou
 
 ## 2026-12-16
 
+- **Outside the mock, do as Notion does** (User's request): same features, structure and flows, with Anota's look. The hard constraints still win.
+- **Trash as in Notion**: a panel from the sidebar with search, Restore and Delete forever (asks first); a page in the trash opens read only with a banner; its link in the parent hides and comes back on restore. Rejected: Notion's automatic deletion after 30 days ("never lose a note").
+- **Search index per block** (id, type, text), so a result opens at its block.
+- **Recents on the device, favorites in the page** (favorites sync, recents don't).
+
 - **BlockNote 0.58 with Yjs 13** through `withCollaboration` from `@blocknote/core/yjs`, plus `y-prosemirror` (MIT, a required peer). Rejected for now: `@blocknote/core/y` (Yjs 14, still a release candidate).
 - **Toggle open/closed state** moved from BlockNote's `toggle-<id>` keys to `anota.openToggles` (shared origin with Tabi).
 - **New pages get a first block with a random id**: BlockNote would give every page `initialBlockId`.

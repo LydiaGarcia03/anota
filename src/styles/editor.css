@@ -159,6 +159,11 @@ html .bn-root[data-color-scheme] {
   text-decoration: line-through;
 }
 
+/* A subpage in the trash: its link is hidden until it is restored. */
+.bn-block-outer:has(> .bn-block > :not(.bn-block-group) .page-link-block.is-trashed) {
+  display: none;
+}
+
 /* A block opened from a link: highlighted for a moment. */
 .bn-block-outer.is-flashing > .bn-block {
   border-radius: 6px;
