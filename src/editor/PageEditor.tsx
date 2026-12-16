@@ -9,7 +9,9 @@ import type * as Y from 'yjs'
 import { contentOf } from '../db/pageMeta'
 import { BlockActionsMenu } from './BlockActionsMenu'
 import { copyBlockLink, cursorBlock, duplicateBlock, EditorPageContext, moveBlockTo } from './blockActions'
+import { Outline } from './Outline'
 import { schema, type AnotaEditor } from './schema'
+import { showBlock } from './scrollToBlock'
 import { getSlashItems } from './slashMenu'
 
 interface PageEditorProps {
@@ -22,26 +24,6 @@ interface PageEditorProps {
   editable?: boolean
   /** Gets the editor, e.g. so the title can move the cursor into it. */
   onReady?: (editor: AnotaEditor) => void
-}
-
-/** Opens the closed toggles around a block, so it can be seen. */
-function openTogglesAround(element: HTMLElement) {
-  for (let outer = element.parentElement?.closest('.bn-block-outer'); outer; outer = outer.parentElement?.closest('.bn-block-outer')) {
-    const button = [...outer.querySelectorAll<HTMLButtonElement>('.bn-toggle-button')].find(
-      (candidate) => candidate.closest('.bn-block-outer') === outer,
-    )
-    if (button?.getAttribute('aria-expanded') === 'false') button.click()
-  }
-}
-
-/** Scrolls to a block and highlights it for a moment. */
-function showBlock(blockId: string) {
-  const element = document.querySelector<HTMLElement>(`.bn-block-outer[data-id="${CSS.escape(blockId)}"]`)
-  if (!element) return
-  openTogglesAround(element)
-  element.scrollIntoView({ block: 'center' })
-  element.classList.add('is-flashing')
-  setTimeout(() => element.classList.remove('is-flashing'), 1600)
 }
 
 /** Puts the cursor in an empty text block at the end, adding one if the last block isn't. */
@@ -109,6 +91,7 @@ export function PageEditor({ pageId, doc, theme, blockId, editable = true, onRea
       </BlockNoteView>
       {/* Clicking below the last block writes after it, as in Notion. */}
       {editable && <div className="editor-tail" aria-hidden="true" onClick={() => writeAtEnd(editor)} />}
+      <Outline editor={editor} />
     </EditorPageContext.Provider>
   )
 }

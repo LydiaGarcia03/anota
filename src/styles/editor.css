@@ -181,6 +181,193 @@ html .bn-root[data-color-scheme] {
   }
 }
 
+/* A block scrolled to stops below the top bar. */
+.page-editor .bn-block-outer {
+  scroll-margin-top: 64px;
+}
+
+/* Floating outline (docs/mock/01-page-toggles.png): dashes at the right edge; hovering shows
+   the headings. Only where there is room beside the text. */
+.outline {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .outline {
+    position: fixed;
+    top: 200px;
+    right: 12px;
+    z-index: 4;
+    display: block;
+  }
+}
+
+.outline-dashes {
+  display: grid;
+  justify-items: end;
+  gap: 11px;
+  padding: 8px 6px;
+}
+
+.outline-dash {
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--muted);
+  opacity: 0.7;
+}
+
+.outline-dash.level-3,
+.outline-dash.level-4 {
+  width: 8px;
+}
+
+.outline-dash.is-current {
+  width: 16px;
+  background: var(--accent);
+  opacity: 1;
+}
+
+.outline-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 260px;
+  max-height: 60vh;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--pop);
+  box-shadow: 0 8px 28px var(--shadow);
+  list-style: none;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(4px);
+  transition: opacity 0.12s, transform 0.12s;
+}
+
+.outline:hover .outline-panel,
+.outline:focus-within .outline-panel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.outline-item {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outline-item.level-2 {
+  padding-left: 20px;
+}
+
+.outline-item.level-3,
+.outline-item.level-4 {
+  padding-left: 32px;
+}
+
+.outline-item:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.outline-item[aria-current='location'] {
+  color: var(--accent);
+}
+
+/* Preview of a linked page, while the mouse rests on its link. */
+.page-preview {
+  position: fixed;
+  z-index: 60;
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--pop);
+  box-shadow: 0 8px 28px var(--shadow);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+  pointer-events: none;
+  animation: page-preview-in 0.12s ease-out;
+}
+
+@keyframes page-preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+
+.page-preview-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.page-preview-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-preview-body {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.page-preview-line {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-preview-line.is-heading {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.page-preview-line.is-bullet::before {
+  content: '•  ';
+}
+
+.page-preview-line.is-check::before {
+  content: '□  ';
+}
+
+.page-preview-line.is-quote {
+  padding-left: 8px;
+  border-left: 2px solid var(--line);
+}
+
+.page-preview-line.is-code {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+.page-preview-empty {
+  margin-top: 6px;
+  color: var(--muted);
+  font-style: italic;
+}
+
 /* Block handle menu */
 .menu-item-with-icon,
 .menu-item-row {
