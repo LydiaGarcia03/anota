@@ -51,6 +51,16 @@ export function setExpanded(pageId: string, expanded: boolean) {
   expandedPages.set(expanded ? [...list, pageId] : list)
 }
 
+/** Pages opened on this device, the last one first. */
+export const recentPages = createPref<string[]>('anota.recents', [])
+const MAX_RECENTS = 20
+
+export function addRecent(pageId: string) {
+  const list = recentPages.get()
+  if (list[0] === pageId) return
+  recentPages.set([pageId, ...list.filter((id) => id !== pageId)].slice(0, MAX_RECENTS))
+}
+
 export const sidebarHidden = createPref<boolean>('anota.sidebarHidden', false)
 
 /** Toggle blocks left open on this device (ids). Closed is the default and isn't stored. */

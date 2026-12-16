@@ -1,6 +1,6 @@
 import { useState, type DragEvent, type MouseEvent } from 'react'
 import type { PageRow } from '../../db/database'
-import { movePage, renamePage, setPageIcon } from '../../db/pages'
+import { movePage, renamePage, setFavorite, setPageIcon } from '../../db/pages'
 import { usePages } from '../../pagesContext'
 import { expandedPages, setExpanded } from '../../prefs'
 import { pageHref } from '../../router'
@@ -132,6 +132,11 @@ export function PageTreeItem({ page, depth, currentId }: PageTreeItemProps) {
               icon: <Icon name="smile" />,
               // The picker opens next to the row (the menu is gone by then).
               onSelect: () => setIconAnchor(document.querySelector<HTMLElement>(`[data-page-row="${page.id}"]`) ?? undefined),
+            },
+            {
+              label: page.favorite ? 'Remove from favorites' : 'Add to favorites',
+              icon: <Icon name="star" />,
+              onSelect: () => void setFavorite(page.id, !page.favorite),
             },
             { label: 'Add page inside', icon: <Icon name="plus" />, onSelect: () => void addPage(page.id) },
             { label: 'Move to', icon: <Icon name="arrowRight" />, onSelect: () => choosePageParent(tree, page.id) },

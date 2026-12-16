@@ -1,7 +1,7 @@
 import * as Y from 'yjs'
 import { db, type PageRow, type SearchBlock } from './database'
 import { pageRowOf } from './pageMeta'
-import { ancestorsOf, type PageTree } from './tree'
+import { ancestorsOf, shownPages, type PageTree } from './tree'
 
 // Search (Ctrl K) over the `pages` index: titles first, then the text of the blocks.
 // Accents and case are ignored, and every word typed must appear.
@@ -95,8 +95,7 @@ export function search(tree: PageTree, query: string): SearchResults {
   const results: SearchResults = { pages: [], blocks: [] }
   if (!words.length) return results
 
-  // Only pages shown in the tree: not in the trash, nor inside a page in the trash.
-  const visible = [...tree.childrenOf.values()].flat()
+  const visible = shownPages(tree)
   const pathOf = (page: PageRow) =>
     ancestorsOf(tree, page.id)
       .map((row) => row.title || 'Untitled')

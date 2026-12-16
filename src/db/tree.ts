@@ -61,6 +61,9 @@ export function buildTree(rows: PageRow[]): PageTree {
   return { byId, childrenOf, parentOf }
 }
 
+/** Every page shown in the tree: not in the trash, nor inside a page in the trash. */
+export const shownPages = (tree: PageTree): PageRow[] => [...tree.childrenOf.values()].flat()
+
 /** The page's ancestors, from the top level down (not including the page). */
 export function ancestorsOf(tree: PageTree, id: string): PageRow[] {
   const list: PageRow[] = []

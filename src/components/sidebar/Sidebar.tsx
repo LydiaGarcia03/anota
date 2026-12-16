@@ -1,14 +1,27 @@
+import { useMemo } from 'react'
+import { shownPages } from '../../db/tree'
 import { usePages } from '../../pagesContext'
-import { sidebarHidden } from '../../prefs'
+import { recentPages, sidebarHidden } from '../../prefs'
 import { Icon } from '../icons/Icon'
 import { openSearch } from '../overlays'
 import { addPage } from '../pageActions'
+import { PageList } from './PageList'
 import { PageTreeItem } from './PageTreeItem'
 
-/** The sidebar (docs/mock/01-page-toggles.png). Recents and favorites come next in Phase 2. */
+const RECENTS_SHOWN = 3
+
+/** The sidebar (docs/mock/01-page-toggles.png). */
 export function Sidebar({ currentId, onNavigate }: { currentId?: string; onNavigate: () => void }) {
   const tree = usePages()
+  const recentIds = recentPages.use()
   const topLevel = tree.childrenOf.get('') ?? []
+  const { recents, favorites } = useMemo(() => {
+    const shown = new Map(shownPages(tree).map((page) => [page.id, page]))
+    return {
+      recents: recentIds.flatMap((id) => shown.get(id) ?? []).slice(0, RECENTS_SHOWN),
+      favorites: [...shown.values()].filter((page) => page.favorite).sort((a, b) => a.title.localeCompare(b.title)),
+    }
+  }, [tree, recentIds])
 
   return (
     <aside className="sidebar" aria-label="Sidebar" onClick={(event) => (event.target as Element).closest('a') && onNavigate()}>
@@ -30,6 +43,9 @@ export function Sidebar({ currentId, onNavigate }: { currentId?: string; onNavig
         <span>Search</span>
         <kbd>Ctrl K</kbd>
       </button>
+
+      <PageList title="Recents" pages={recents} />
+      <PageList title="Favorites" pages={favorites} />
 
       <nav className="sidebar-section" aria-labelledby="sidebar-pages">
         <div className="sidebar-section-title">

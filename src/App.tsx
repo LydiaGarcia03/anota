@@ -11,7 +11,7 @@ import { ancestorsOf } from './db/tree'
 import { HomeScreen } from './pages/HomeScreen'
 import { PageScreen } from './pages/PageScreen'
 import { PagesContext } from './pagesContext'
-import { expandedPages, sidebarHidden } from './prefs'
+import { addRecent, expandedPages, sidebarHidden } from './prefs'
 import { parseRoute, useHash } from './router'
 
 export default function App() {
@@ -31,6 +31,11 @@ export default function App() {
     const missing = ancestors.filter((id) => !expanded.includes(id))
     if (missing.length) expandedPages.set([...expanded, ...missing])
   }, [tree, pageId])
+
+  const opened = page && !page.trashedAt ? page.id : undefined
+  useEffect(() => {
+    if (opened) addRecent(opened)
+  }, [opened])
 
   // Ctrl K opens the search from anywhere, also from inside the editor.
   useEffect(() => {

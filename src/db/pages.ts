@@ -64,6 +64,10 @@ export function setPageIcon(id: string, icon: string) {
   return changeDoc(id, (doc) => writeMeta(doc, { icon }))
 }
 
+export function setFavorite(id: string, favorite: boolean) {
+  return changeDoc(id, (doc) => writeMeta(doc, { favorite }))
+}
+
 /** Whether `id` can move into `parentId` (never into itself or a page inside it). */
 export async function canMoveInto(id: string, parentId: string): Promise<boolean> {
   return !parentId || !isInside(await currentTree(), parentId, id)

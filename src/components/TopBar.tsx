@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { setFavorite } from '../db/pages'
 import { ancestorsOf } from '../db/tree'
 import { timeAgo, useNow } from '../format'
 import { usePages } from '../pagesContext'
@@ -56,6 +57,18 @@ export function TopBar({ pageId, onOpenNav }: TopBarProps) {
       {page && (
         <button type="button" className="icon-button" aria-label="Copy link to page" title="Copy link" onClick={() => void copyLink()}>
           <Icon name="link" />
+        </button>
+      )}
+      {page && (
+        <button
+          type="button"
+          className={page.favorite ? 'icon-button is-favorite' : 'icon-button'}
+          aria-label="Favorite"
+          aria-pressed={page.favorite}
+          title={page.favorite ? 'Remove from favorites' : 'Add to favorites'}
+          onClick={() => void setFavorite(page.id, !page.favorite)}
+        >
+          <Icon name="star" />
         </button>
       )}
     </header>

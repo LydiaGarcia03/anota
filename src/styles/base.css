@@ -107,6 +107,15 @@ kbd {
   color: var(--text);
 }
 
+/* A page in the favorites: the star is filled. */
+.icon-button.is-favorite {
+  color: var(--accent);
+}
+
+.icon-button.is-favorite path {
+  fill: currentColor;
+}
+
 .text-button {
   padding: 4px 8px;
   border: 0;
