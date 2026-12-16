@@ -36,6 +36,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // BlockNote splits emoji names into one file per language; Anota uses only English,
+        // so the others are never cached (each is 100-260 kB).
+        globIgnores: ['**/assets/{ar,de,es,fa,fr,he,hr,is,it,ja,ko,nb,nl,pl,pt,ru,sk,tr,uk,uz,vi,zh,zh-hant}-*.js'],
         // Hash routing: every page is index.html.
         navigateFallback: 'index.html',
       },
