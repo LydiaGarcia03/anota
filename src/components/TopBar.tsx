@@ -12,12 +12,14 @@ import { Menu } from './Popover'
 
 interface TopBarProps {
   pageId?: string
+  /** A screen that isn't a page, e.g. "Settings", shown as the breadcrumb. */
+  screen?: 'Settings'
   /** Opens the sidebar over the page on the phone. */
   onOpenNav: () => void
 }
 
 /** Breadcrumb, when the page was edited, and page actions (docs/mock/01-page-toggles.png). */
-export function TopBar({ pageId, onOpenNav }: TopBarProps) {
+export function TopBar({ pageId, screen, onOpenNav }: TopBarProps) {
   const tree = usePages()
   const hidden = sidebarHidden.use()
   const isDark = useIsDark()
@@ -34,6 +36,12 @@ export function TopBar({ pageId, onOpenNav }: TopBarProps) {
         <Icon name="sidebar" />
       </button>
       <nav className="breadcrumb" aria-label="Breadcrumb">
+        {screen && (
+          <span className="breadcrumb-item" aria-current="page">
+            <Icon name="settings" size={14} />
+            <span>{screen}</span>
+          </span>
+        )}
         {trail.map((row, index) => (
           <Fragment key={row.id}>
             {index > 0 && <span className="breadcrumb-separator">/</span>}

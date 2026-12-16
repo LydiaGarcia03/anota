@@ -6,6 +6,9 @@ Newest first. Add the date, the decision and the reason. Don't reopen one withou
 
 - **Outside the mock, do as Notion does** (User's request): same features, structure and flows, with Anota's look. The hard constraints still win.
 - **Trash as in Notion**: a panel from the sidebar with search, Restore and Delete forever (asks first); a page in the trash opens read only with a banner; its link in the parent hides and comes back on restore. Rejected: Notion's automatic deletion after 30 days ("never lose a note").
+- **Backup = one JSON file** (`anota-backup-<date>.json`) with every page's Y.Doc, the trash included, plus the deleted list (photos join in Phase 3). Importing asks first, then merges each page with Yjs: pages already here are never replaced and nothing is removed. Rejected: "replace everything" (could lose notes).
+- **Settings screen** (`#/settings`) as in mock 09, with only what works today (backup, theme); Drive and Install join in their phases.
+- **The index repairs itself at startup**: a stored doc without an index row gets one, so no note stays invisible.
 - **Search index per block** (id, type, text), so a result opens at its block.
 - **Recents on the device, favorites in the page** (favorites sync, recents don't).
 

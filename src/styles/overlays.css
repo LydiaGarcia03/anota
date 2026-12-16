@@ -400,6 +400,10 @@
   gap: 8px;
 }
 
+.confirm-buttons > button {
+  justify-content: center;
+}
+
 @media (max-width: 599px) {
   .trash-panel {
     width: calc(100vw - 16px);

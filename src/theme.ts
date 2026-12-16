@@ -45,6 +45,11 @@ function subscribe(onChange: () => void) {
   return () => listeners.delete(onChange)
 }
 
+/** The stored choice: system, light or dark. */
+export function useThemeChoice(): ThemeChoice {
+  return useSyncExternalStore(subscribe, getTheme)
+}
+
 /** Whether the app is currently dark (after resolving "system"). */
 export function useIsDark(): boolean {
   return useSyncExternalStore(subscribe, () => document.documentElement.dataset.theme === 'dark')

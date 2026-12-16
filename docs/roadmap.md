@@ -26,7 +26,7 @@ How User takes notes today (seen in her current app, with her permission): deep 
 - [x] Search (Ctrl K) by title and content, opening at the block found; "Create page" when nothing fits
 - [x] Recents and favorites
 - [x] Trash: restore, delete forever (with a second tap)
-- [ ] Backup: export and import one file with everything; import never overwrites without asking
+- [x] Backup: export and import one file with everything; import never overwrites without asking
 - [ ] Export a page as Markdown; import Markdown
 - [ ] Floating outline of the page's headings; preview on hover of a page link
 

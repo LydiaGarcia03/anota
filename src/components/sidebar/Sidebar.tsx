@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { shownPages } from '../../db/tree'
 import { usePages } from '../../pagesContext'
 import { recentPages, sidebarHidden } from '../../prefs'
+import { SETTINGS_HREF } from '../../router'
 import { Icon } from '../icons/Icon'
 import { openSearch } from '../overlays'
 import { addPage } from '../pageActions'
@@ -12,7 +13,7 @@ import { PageTreeItem } from './PageTreeItem'
 const RECENTS_SHOWN = 3
 
 /** The sidebar (docs/mock/01-page-toggles.png). */
-export function Sidebar({ currentId, onNavigate }: { currentId?: string; onNavigate: () => void }) {
+export function Sidebar({ currentId, inSettings, onNavigate }: { currentId?: string; inSettings: boolean; onNavigate: () => void }) {
   const tree = usePages()
   const recentIds = recentPages.use()
   const [trashAnchor, setTrashAnchor] = useState<HTMLElement>()
@@ -75,6 +76,10 @@ export function Sidebar({ currentId, onNavigate }: { currentId?: string; onNavig
           <Icon name="trash" />
           <span>Trash</span>
         </button>
+        <a className={inSettings ? 'sidebar-item is-current' : 'sidebar-item'} href={SETTINGS_HREF} draggable={false} aria-current={inSettings ? 'page' : undefined}>
+          <Icon name="settings" />
+          <span>Settings</span>
+        </a>
       </div>
       {trashAnchor && <TrashPanel anchor={trashAnchor} onClose={() => setTrashAnchor(undefined)} />}
     </aside>

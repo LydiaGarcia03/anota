@@ -25,7 +25,7 @@ export function ConfirmDialog() {
         <div className="confirm-buttons">
           <button
             type="button"
-            className="danger-button"
+            className={request.danger === false ? 'primary-button' : 'danger-button'}
             onClick={() => {
               closeConfirm()
               request.onConfirm()

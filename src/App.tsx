@@ -7,10 +7,11 @@ import { Sidebar } from './components/sidebar/Sidebar'
 import { Toast } from './components/Toast'
 import { TopBar } from './components/TopBar'
 import { usePageTree } from './db/hooks'
-import { indexMissingText } from './db/search'
+import { repairIndex } from './db/search'
 import { ancestorsOf, isInTrash } from './db/tree'
 import { HomeScreen } from './pages/HomeScreen'
 import { PageScreen } from './pages/PageScreen'
+import { SettingsScreen } from './pages/SettingsScreen'
 import { PagesContext } from './pagesContext'
 import { addRecent, expandedPages, sidebarHidden } from './prefs'
 import { parseRoute, useHash } from './router'
@@ -53,24 +54,27 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    void indexMissingText().catch((error: unknown) => console.error('Indexing pages for search failed', error))
+    void repairIndex().catch((error: unknown) => console.error('Rebuilding the page index failed', error))
   }, [])
 
   useEffect(() => {
-    document.title = page ? `${page.title || 'Untitled'} · ${__APP__.name}` : __APP__.name
-  }, [page])
+    const name = route.name === 'settings' ? 'Settings' : page ? page.title || 'Untitled' : ''
+    document.title = name ? `${name} · ${__APP__.name}` : __APP__.name
+  }, [page, route.name])
 
   if (!tree) return null
 
   return (
     <PagesContext.Provider value={tree}>
       <div className={`app${hidden ? ' sidebar-hidden' : ''}${navOpen ? ' nav-open' : ''}`}>
-        <Sidebar currentId={pageId} onNavigate={() => setNavOpen(false)} />
+        <Sidebar currentId={pageId} inSettings={route.name === 'settings'} onNavigate={() => setNavOpen(false)} />
         <button type="button" className="nav-scrim" aria-label="Close sidebar" tabIndex={-1} onClick={() => setNavOpen(false)} />
         <main className="main">
-          <TopBar pageId={page ? pageId : undefined} onOpenNav={() => setNavOpen(true)} />
+          <TopBar pageId={page ? pageId : undefined} screen={route.name === 'settings' ? 'Settings' : undefined} onOpenNav={() => setNavOpen(true)} />
           {/* Only a page in the index opens: an unknown id never creates an empty page. */}
-          {route.name === 'page' && page ? (
+          {route.name === 'settings' ? (
+            <SettingsScreen />
+          ) : route.name === 'page' && page ? (
             <PageScreen key={route.pageId} pageId={route.pageId} blockId={route.blockId} inTrash={inTrash} />
           ) : (
             <HomeScreen notFound={route.name === 'page'} />

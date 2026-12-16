@@ -148,6 +148,11 @@ function saveAll() {
   for (const [pageId, entry] of entries) void save(pageId, entry)
 }
 
+/** Saves every pending change now, e.g. before a backup reads the stored docs. */
+export async function saveAllNow(): Promise<void> {
+  await Promise.all([...entries].map(([pageId, entry]) => save(pageId, entry)))
+}
+
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveAll()
 })

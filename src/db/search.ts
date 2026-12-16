@@ -126,19 +126,21 @@ export function search(tree: PageTree, query: string): SearchResults {
 }
 
 /**
- * Fills the search text of rows saved before it existed, from their stored Y.Doc.
- * The rows stay derived from the docs (docs/architecture.md).
+ * Rebuilds the index rows that are missing or older than the search text, from the stored
+ * Y.Docs: a doc without a row would be a note nobody can see (docs/architecture.md: `pages`
+ * can always be rebuilt from `docs`).
  */
-export async function indexMissingText(): Promise<void> {
-  const missing = await db.pages.filter((row) => !row.blocks).primaryKeys()
-  for (const id of missing) {
+export async function repairIndex(): Promise<void> {
+  const [docIds, rows] = await Promise.all([db.docs.toCollection().primaryKeys(), db.pages.toArray()])
+  const complete = new Set(rows.filter((row) => row.blocks).map((row) => row.id))
+  for (const id of docIds.filter((docId) => !complete.has(docId))) {
     await db.transaction('rw', db.docs, db.pages, async () => {
       const stored = await db.docs.get(id)
       const row = await db.pages.get(id)
-      if (!stored || !row || row.blocks) return
+      if (!stored || row?.blocks) return
       const doc = new Y.Doc()
       Y.applyUpdate(doc, stored.update)
-      await db.pages.put(pageRowOf(id, doc, row.updatedAt))
+      await db.pages.put(pageRowOf(id, doc, row?.updatedAt ?? stored.updatedAt))
       doc.destroy()
     })
   }

@@ -94,8 +94,10 @@ export function hideToast() {
 export interface ConfirmRequest {
   title: string
   text?: string
-  /** The button that does it, e.g. "Delete forever". Shown as dangerous. */
+  /** The button that does it, e.g. "Delete forever". */
   confirmLabel: string
+  /** Red, for what deletes (default). False for a safe action like "Import". */
+  danger?: boolean
   onConfirm: () => void
 }
 

@@ -38,7 +38,8 @@ Dexie database `anota`:
 Rules:
 
 - All writes go through `src/db/`. Components never call Dexie directly.
-- `pages` can always be rebuilt from `docs`. Never write to it alone.
+- `pages` can always be rebuilt from `docs`. Never write to it alone. At startup, any doc without a complete row gets its row rebuilt.
+- Backup (`src/db/backup.ts`): JSON with `app`, `format`, `exportedAt`, `pages` (id + Y.Doc update in base64), `deleted` and `photos`. Import checks every page opens before writing, then applies each update through `changeDoc` (a merge).
 - `kind` is `page` or `database`. **A row is a page whose parent is a database**: it opens, nests, searches and syncs like any page.
 - `order` is a fractional index (a string between its neighbors), so moving a page changes only that page.
 - Two devices can move pages into each other. When the tree has a cycle, the app shows the page of the cycle with the newest move at the top level; nothing disappears.

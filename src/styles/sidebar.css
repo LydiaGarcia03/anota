@@ -74,9 +74,18 @@
   color: var(--muted);
 }
 
+.sidebar-item {
+  text-decoration: none;
+}
+
 .sidebar-item:hover,
 .sidebar-item[aria-expanded='true'] {
   background: var(--hover);
+}
+
+.sidebar-item.is-current {
+  background: var(--selected);
+  font-weight: 600;
 }
 
 .sidebar-section-title {

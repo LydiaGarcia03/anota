@@ -1,10 +1,14 @@
-// Hash routing (GitHub Pages has no server rewrites): #/page/<id> and #/page/<id>/block/<blockId>.
+// Hash routing (GitHub Pages has no server rewrites): #/page/<id>, #/page/<id>/block/<blockId>
+// and #/settings.
 
 import { useSyncExternalStore } from 'react'
 
-export type Route = { name: 'home' } | { name: 'page'; pageId: string; blockId?: string }
+export type Route = { name: 'home' } | { name: 'settings' } | { name: 'page'; pageId: string; blockId?: string }
+
+export const SETTINGS_HREF = '#/settings'
 
 export function parseRoute(hash: string): Route {
+  if (hash === SETTINGS_HREF) return { name: 'settings' }
   const match = /^#\/page\/([\w-]+)(?:\/block\/([\w-]+))?$/.exec(hash)
   return match ? { name: 'page', pageId: match[1], blockId: match[2] } : { name: 'home' }
 }

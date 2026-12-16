@@ -70,6 +70,63 @@
   outline: none;
 }
 
+/* Settings (docs/mock/09-settings-sync.png) */
+.settings {
+  max-width: calc(760px + 2 * 54px);
+  margin: 0 auto;
+  padding: 48px 54px;
+}
+
+.settings h1 {
+  margin: 0 0 24px;
+  font-size: 40px;
+  line-height: 1.2;
+}
+
+.settings-card {
+  margin-bottom: 20px;
+  padding: 20px 22px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.settings-card h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 0 14px;
+}
+
+.settings-row-icon {
+  align-self: flex-start;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.settings-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-row-title {
+  font-weight: 500;
+}
+
+.settings-row-hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.settings-row button {
+  flex: none;
+}
+
 /* A page in the trash (as in Notion: a colored bar above the page). */
 .trash-banner {
   display: flex;
@@ -113,6 +170,27 @@
   .page-header,
   .page-loading {
     padding-inline: 24px;
+  }
+
+  .settings {
+    padding: 24px 16px;
+  }
+
+  .settings h1 {
+    font-size: 30px;
+  }
+
+  .settings-card {
+    padding-inline: 16px;
+  }
+
+  /* The button goes under the text on narrow screens. */
+  .settings-row {
+    flex-wrap: wrap;
+  }
+
+  .settings-row button {
+    margin-left: 34px;
   }
 
   .page-title {
