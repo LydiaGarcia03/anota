@@ -1,0 +1,83 @@
+/* Design tokens (docs/design.md). Components use these names, never raw colors. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #181a1b;
+  --side: #1f2223;
+  --pop: #272b2c;
+  --line: #34393a;
+  --hover: #2c3132;
+  --selected: #343a3b;
+  --text: #e9ebea;
+  --muted: #a3abaa;
+  --accent: #e3ab55;
+  --accent-bg: #3a3020;
+  --on-accent: #1d1608;
+  --blue: #8fbbe8;
+  --blue-bg: #22323f;
+  --green: #95c9a3;
+  --green-bg: #233529;
+  --pink: #e2a0b4;
+  --pink-bg: #402a32;
+  --code-bg: #131516;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fdfdfc;
+  --side: #f4f5f3;
+  --pop: #ffffff;
+  --line: #dfe2df;
+  --hover: #eaece9;
+  --selected: #e2e5e1;
+  --text: #232827;
+  --muted: #5f6866;
+  --accent: #8a5a0b;
+  --accent-bg: #f8ecd3;
+  --on-accent: #ffffff;
+  --blue: #265f95;
+  --blue-bg: #e2edf8;
+  --green: #2b6940;
+  --green-bg: #e1f0e5;
+  --pink: #96405a;
+  --pink-bg: #f9e5eb;
+  --code-bg: #f3f4f2;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.5 Inter, system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Placeholder page: delete with it in Phase 1. */
+.placeholder {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+}
+
+.placeholder h1,
+.placeholder p {
+  margin: 0;
+}
+
+.placeholder p {
+  color: var(--muted);
+}

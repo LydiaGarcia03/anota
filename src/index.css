@@ -1,0 +1,2 @@
+/* Only imports: each area has its own file in src/styles (later files win). */
+@import './styles/base.css';
