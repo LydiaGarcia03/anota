@@ -7,8 +7,8 @@ import { pickPage, showToast } from './overlays'
 // Page actions shared by the sidebar, the top bar and the home screen.
 
 /** Creates a page (inside `parentId`, or at the top level) and opens it. */
-export async function addPage(parentId = '') {
-  const id = await createPage({ parentId })
+export async function addPage(parentId = '', title?: string) {
+  const id = await createPage({ parentId }, { title })
   if (parentId) setExpanded(parentId, true)
   openPage(id)
 }

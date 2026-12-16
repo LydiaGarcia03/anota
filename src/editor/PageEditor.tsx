@@ -22,10 +22,21 @@ interface PageEditorProps {
   onReady?: (editor: AnotaEditor) => void
 }
 
+/** Opens the closed toggles around a block, so it can be seen. */
+function openTogglesAround(element: HTMLElement) {
+  for (let outer = element.parentElement?.closest('.bn-block-outer'); outer; outer = outer.parentElement?.closest('.bn-block-outer')) {
+    const button = [...outer.querySelectorAll<HTMLButtonElement>('.bn-toggle-button')].find(
+      (candidate) => candidate.closest('.bn-block-outer') === outer,
+    )
+    if (button?.getAttribute('aria-expanded') === 'false') button.click()
+  }
+}
+
 /** Scrolls to a block and highlights it for a moment. */
 function showBlock(blockId: string) {
   const element = document.querySelector<HTMLElement>(`.bn-block-outer[data-id="${CSS.escape(blockId)}"]`)
   if (!element) return
+  openTogglesAround(element)
   element.scrollIntoView({ block: 'center' })
   element.classList.add('is-flashing')
   setTimeout(() => element.classList.remove('is-flashing'), 1600)

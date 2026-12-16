@@ -29,7 +29,15 @@ export interface PageRow {
   /** 0 while not in the trash. */
   trashedAt: number
   updatedAt: number
-  /** Plain text of the content, for search. */
+  /** The text of each block, for search. Missing in rows saved before it existed. */
+  blocks?: SearchBlock[]
+}
+
+/** A block with text, as the search sees it. Nested blocks are listed after their parent. */
+export interface SearchBlock {
+  id: string
+  /** The block's type, e.g. `heading` or `checkListItem`. */
+  type: string
   text: string
 }
 

@@ -1,10 +1,11 @@
 import { usePages } from '../../pagesContext'
 import { sidebarHidden } from '../../prefs'
 import { Icon } from '../icons/Icon'
+import { openSearch } from '../overlays'
 import { addPage } from '../pageActions'
 import { PageTreeItem } from './PageTreeItem'
 
-/** The sidebar (docs/mock/01-page-toggles.png). Search, recents and favorites come in Phase 2. */
+/** The sidebar (docs/mock/01-page-toggles.png). Recents and favorites come next in Phase 2. */
 export function Sidebar({ currentId, onNavigate }: { currentId?: string; onNavigate: () => void }) {
   const tree = usePages()
   const topLevel = tree.childrenOf.get('') ?? []
@@ -23,6 +24,12 @@ export function Sidebar({ currentId, onNavigate }: { currentId?: string; onNavig
           <Icon name="sidebar" />
         </button>
       </div>
+
+      <button type="button" className="sidebar-search" onClick={openSearch}>
+        <Icon name="search" />
+        <span>Search</span>
+        <kbd>Ctrl K</kbd>
+      </button>
 
       <nav className="sidebar-section" aria-labelledby="sidebar-pages">
         <div className="sidebar-section-title">

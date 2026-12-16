@@ -28,6 +28,7 @@ export const uiIcons = {
   table: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 10h18M3 15h18M10 5v14',
   pageLink: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 16l5-5M10 11h4v4',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  heading: 'M6 5v14M18 5v14M6 12h12',
   smile: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01',
   close: 'M6 6l12 12M18 6L6 18',
   shapes: 'M7 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM14 4h6v6h-6zM7 13l4 7H3z M17 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',

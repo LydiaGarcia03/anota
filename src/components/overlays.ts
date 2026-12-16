@@ -53,6 +53,22 @@ export function closePagePicker() {
   if (open?.opener?.isConnected) open.opener.focus()
 }
 
+/** The search (Ctrl K). Holds what had the focus, to give it back on close. */
+export const searchDialog = createStore<{ opener: HTMLElement | null } | undefined>(undefined)
+
+export function openSearch() {
+  if (searchDialog.get()) return
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  searchDialog.set({ opener })
+}
+
+/** Closes the search; `restoreFocus` is false when it opened a page. */
+export function closeSearch(restoreFocus = true) {
+  const open = searchDialog.get()
+  searchDialog.set(undefined)
+  if (restoreFocus && open?.opener?.isConnected) open.opener.focus()
+}
+
 export interface Toast {
   id: number
   text: string

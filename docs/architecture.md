@@ -30,7 +30,7 @@ Dexie database `anota`:
 | Table | Key | Holds |
 | --- | --- | --- |
 | `docs` | pageId | The Y.Doc encoded as one update (`Uint8Array`), updatedAt |
-| `pages` | id | Index derived from `meta` (title, icon, parentId, order, kind, favorite, trashedAt, updatedAt) and the plain text for search |
+| `pages` | id | Index derived from `meta` (title, icon, parentId, order, kind, favorite, trashedAt, updatedAt) and, for search, the text of each block with its id and type |
 | `photos` | id | Blob, type, width, height, size |
 | `sync` | fileName | Drive file id, MD5 and the Yjs state vector at the last sync |
 

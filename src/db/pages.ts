@@ -31,13 +31,13 @@ async function orderFor({ parentId, before, after }: Placement, movingId?: strin
  * Creates a page and returns its id. Inside a page, a link to it is added at the end of the
  * parent, unless `linkInParent` is false (the editor inserts the link where the cursor is).
  */
-export async function createPage(placement: Placement, options: { linkInParent?: boolean } = {}): Promise<string> {
+export async function createPage(placement: Placement, options: { linkInParent?: boolean; title?: string } = {}): Promise<string> {
   const id = crypto.randomUUID()
   const now = Date.now()
   const order = await orderFor(placement)
   await createDoc(id, (doc) => {
     writeMeta(doc, {
-      title: '',
+      title: options.title ?? '',
       icon: '',
       parentId: placement.parentId,
       order,

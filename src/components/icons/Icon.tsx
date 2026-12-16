@@ -39,6 +39,24 @@ export function HeadingIcon({ level, size = 16 }: { level: number; size?: number
   )
 }
 
+const blockTypeIcons: Record<string, UiIconName> = {
+  heading: 'heading',
+  bulletListItem: 'bulletList',
+  numberedListItem: 'numberedList',
+  checkListItem: 'checkbox',
+  toggleListItem: 'toggleList',
+  callout: 'info',
+  quote: 'quote',
+  codeBlock: 'code',
+  table: 'table',
+  pageLink: 'pageLink',
+}
+
+/** The icon of a kind of block (stored type name, e.g. `checkListItem`). */
+export function BlockTypeIcon({ type, size = 16 }: { type: string; size?: number }) {
+  return <Icon name={blockTypeIcons[type] ?? 'text'} size={size} />
+}
+
 /**
  * A page's icon: a line icon in its color, an emoji, or (none chosen) a gray page.
  * `size` is the box; an emoji is drawn a little smaller to look the same size.

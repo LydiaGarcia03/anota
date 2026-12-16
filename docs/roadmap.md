@@ -23,7 +23,7 @@ How User takes notes today (seen in her current app, with her permission): deep 
 
 ## Phase 2: Finding and keeping safe
 
-- [ ] Search (Ctrl K) by title and content, opening at the block found; "Create page" when nothing fits
+- [x] Search (Ctrl K) by title and content, opening at the block found; "Create page" when nothing fits
 - [ ] Recents and favorites
 - [ ] Trash: restore, delete forever (with a second tap)
 - [ ] Backup: export and import one file with everything; import never overwrites without asking

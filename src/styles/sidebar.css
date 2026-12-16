@@ -28,6 +28,28 @@
   text-decoration: none;
 }
 
+.sidebar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  text-align: left;
+}
+
+.sidebar-search span {
+  flex: 1;
+}
+
+.sidebar-search:hover {
+  color: var(--text);
+}
+
 .sidebar-section-title {
   display: flex;
   align-items: center;
@@ -194,8 +216,14 @@
     font-size: 16px;
   }
 
-  .tree-row {
+  .tree-row,
+  .sidebar-search {
     min-height: 44px;
+  }
+
+  /* No keyboard shortcut to show on the phone. */
+  .sidebar-search kbd {
+    display: none;
   }
 
   .tree-toggle,

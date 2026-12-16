@@ -247,6 +247,36 @@
   color: var(--muted);
 }
 
+/* Search (docs/mock/08-search.png) */
+.search-group {
+  padding: 10px 8px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.search mark {
+  border-radius: 2px;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.search-block-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.search-create {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+
+.search-create .picker-option-title {
+  flex: 1;
+  min-width: 0;
+}
+
 @media (max-width: 599px) {
   .popover {
     font-size: 16px;

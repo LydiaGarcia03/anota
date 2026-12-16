@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { openSearch } from './components/overlays'
 import { PagePicker } from './components/PagePicker'
+import { SearchDialog } from './components/SearchDialog'
 import { Sidebar } from './components/sidebar/Sidebar'
 import { Toast } from './components/Toast'
 import { TopBar } from './components/TopBar'
 import { usePageTree } from './db/hooks'
+import { indexMissingText } from './db/search'
 import { ancestorsOf } from './db/tree'
 import { HomeScreen } from './pages/HomeScreen'
 import { PageScreen } from './pages/PageScreen'
@@ -29,6 +32,23 @@ export default function App() {
     if (missing.length) expandedPages.set([...expanded, ...missing])
   }, [tree, pageId])
 
+  // Ctrl K opens the search from anywhere, also from inside the editor.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        event.stopPropagation()
+        openSearch()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [])
+
+  useEffect(() => {
+    void indexMissingText().catch((error: unknown) => console.error('Indexing pages for search failed', error))
+  }, [])
+
   useEffect(() => {
     document.title = page ? `${page.title || 'Untitled'} · ${__APP__.name}` : __APP__.name
   }, [page])
@@ -51,6 +71,7 @@ export default function App() {
         </main>
       </div>
       <PagePicker />
+      <SearchDialog />
       <Toast />
     </PagesContext.Provider>
   )
