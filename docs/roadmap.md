@@ -32,10 +32,10 @@ How User takes notes today (seen in her current app, with her permission): deep 
 
 ## Phase 3: Photos
 
-- [ ] Add by file, paste, drop or the phone's camera; compressed on the device
-- [ ] Stored once in IndexedDB, shown offline; resize and caption
-- [ ] Photos nobody uses are removed only after their page leaves the trash
-- [ ] Page cover
+- [x] Add by file, paste, drop or the phone's camera; compressed on the device
+- [x] Stored once in IndexedDB, shown offline; resize and caption
+- [x] Photos nobody uses are removed only after their page leaves the trash
+- [x] Page cover
 
 ## Phase 4: Phone and PWA
 

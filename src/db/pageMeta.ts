@@ -13,7 +13,16 @@ export interface PageMeta {
   createdAt: number
   movedAt: number
   trashedAt: number
+  /** '' (none), `photo:<id>` or `gallery:<name>` (a color or gradient drawn by the app). */
+  cover: string
+  /** The cover's vertical position, 0 (top) to 100 (bottom). */
+  coverY: number
 }
+
+/** How a block or the cover points to a stored photo. */
+export const PHOTO_PREFIX = 'photo:'
+export const photoIdOf = (url: unknown) =>
+  typeof url === 'string' && url.startsWith(PHOTO_PREFIX) ? url.slice(PHOTO_PREFIX.length) : undefined
 
 export const contentOf = (doc: Y.Doc) => doc.getXmlFragment('content')
 export const metaOf = (doc: Y.Doc) => doc.getMap<unknown>('meta')
@@ -34,6 +43,8 @@ export function readMeta(doc: Y.Doc): PageMeta {
     createdAt: num(meta.get('createdAt')),
     movedAt: num(meta.get('movedAt')),
     trashedAt: num(meta.get('trashedAt')),
+    cover: text(meta.get('cover')),
+    coverY: meta.has('coverY') ? Math.min(100, Math.max(0, num(meta.get('coverY')))) : 50,
   }
 }
 
@@ -79,7 +90,9 @@ export function contentBlocks(doc: Y.Doc): SearchBlock[] {
         const content = child.get(0)
         const id = child.getAttribute('id')
         if (content instanceof Y.XmlElement && id) {
-          const text = textOf(content).trim()
+          // An image has no text inside: its caption is an attribute.
+          const caption = content.getAttribute('caption')
+          const text = (content.nodeName === 'image' ? (typeof caption === 'string' ? caption : '') : textOf(content)).trim()
           if (text) blocks.push({ id, type: content.nodeName, text })
         }
       }
@@ -91,6 +104,24 @@ export function contentBlocks(doc: Y.Doc): SearchBlock[] {
   return blocks
 }
 
+/** Ids of the photos a page shows: in image blocks and as its cover. */
+export function photosOf(doc: Y.Doc): string[] {
+  const ids = new Set<string>()
+  const walk = (node: Y.XmlElement | Y.XmlFragment) => {
+    for (const child of node.toArray()) {
+      if (!(child instanceof Y.XmlElement)) continue
+      const id = child.nodeName === 'image' ? photoIdOf(child.getAttribute('url')) : undefined
+      if (id) ids.add(id)
+      walk(child)
+    }
+  }
+  walk(contentOf(doc))
+  const cover = photoIdOf(metaOf(doc).get('cover'))
+  if (cover) ids.add(cover)
+  return [...ids]
+}
+
 export function pageRowOf(id: string, doc: Y.Doc, updatedAt: number): PageRow {
-  return { id, ...readMeta(doc), updatedAt, blocks: contentBlocks(doc) }
+  const { cover: _cover, coverY: _coverY, ...indexed } = readMeta(doc)
+  return { id, ...indexed, updatedAt, blocks: contentBlocks(doc), photos: photosOf(doc) }
 }

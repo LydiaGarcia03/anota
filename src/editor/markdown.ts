@@ -19,6 +19,11 @@ function toPlainBlocks(blocks: AnotaBlock[], titleOf: (pageId: string) => string
   return blocks.map((block): AnotaPartialBlock => {
     const children = toPlainBlocks(block.children, titleOf)
     if (block.type === 'callout') return { type: 'quote', content: block.content, children }
+    // A photo stored on the device has no address outside Anota: its caption stays.
+    if (block.type === 'image' && !/^https?:/i.test(block.props.url)) {
+      const label = block.props.caption || block.props.name || 'image'
+      return { type: 'paragraph', content: [{ type: 'text', text: `Image: ${label}`, styles: { italic: true } }], children }
+    }
     if (block.type === 'pageLink') {
       const id = block.props.pageId
       return { type: 'paragraph', content: [{ type: 'link', href: pageUrl(id), content: titleOf(id) }], children }
@@ -56,9 +61,8 @@ const isEmptyParagraph = (block: AnotaBlock) =>
  * `# Heading` becomes the title; otherwise the file name does.
  */
 export async function importMarkdown(fileName: string, markdown: string): Promise<string> {
-  // No image block until Phase 3: an image would be dropped, so it is kept as a link to it.
-  const withoutImages = markdown.replace(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g, (_match, alt: string, url: string) => `[${alt.trim() || 'Image'}](${url})`)
-  const blocks = editor().tryParseMarkdownToBlocks(withoutImages) as AnotaBlock[]
+  // An image from the web becomes an image block; it is copied to the device when shown.
+  const blocks = editor().tryParseMarkdownToBlocks(markdown) as AnotaBlock[]
   let title = fileName.replace(/\.(md|markdown|txt)$/i, '').trim()
   const first = blocks[0]
   if (first?.type === 'heading' && first.props.level === 1 && !first.props.isToggleable && Array.isArray(first.content)) {

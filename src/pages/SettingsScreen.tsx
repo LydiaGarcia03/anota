@@ -109,7 +109,7 @@ export function SettingsScreen() {
 
       <section className="settings-card" aria-labelledby="settings-data">
         <h2 id="settings-data">Your data</h2>
-        <Row icon="download" title="Backup" text="One file with every page, including the ones in Trash.">
+        <Row icon="download" title="Backup" text="One file with every page and photo, including the ones in Trash.">
           <button type="button" className="secondary-button" disabled={busy} onClick={() => void onExport()}>
             Export
           </button>

@@ -1,12 +1,23 @@
 import * as Y from 'yjs'
-import { db } from './database'
+import { db, type StoredPhoto } from './database'
 import { changeDoc, saveAllNow } from './docs'
 import { readMeta } from './pageMeta'
 
 // One file with everything (docs/roadmap.md, Phase 2): every page's Y.Doc, the trash
-// included. Importing merges with Yjs, so it never removes anything already on the device.
+// included, and every photo. Importing merges with Yjs, so it never removes anything already on the device.
 
-const FORMAT = 1
+/** 2: photos are included (format 1 had none). */
+const FORMAT = 2
+
+interface BackupPhoto {
+  id: string
+  type: string
+  width: number
+  height: number
+  createdAt: number
+  /** The image file, in base64. */
+  data: string
+}
 
 interface BackupFile {
   app: 'anota'
@@ -15,8 +26,7 @@ interface BackupFile {
   pages: { id: string; update: string }[]
   /** Pages deleted forever, kept for sync. */
   deleted: { id: string; deletedAt: number }[]
-  /** Photos come in Phase 3. */
-  photos: unknown[]
+  photos: BackupPhoto[]
 }
 
 function toBase64(bytes: Uint8Array): string {
@@ -36,14 +46,19 @@ function fromBase64(text: string): Uint8Array {
 /** The backup as a file, after saving what is pending. */
 export async function exportBackup(): Promise<Blob> {
   await saveAllNow()
-  const [docs, deleted] = await Promise.all([db.docs.toArray(), db.deleted.toArray()])
+  const [docs, deleted, stored] = await Promise.all([db.docs.toArray(), db.deleted.toArray(), db.photos.toArray()])
+  const photos: BackupPhoto[] = []
+  for (const photo of stored) {
+    const data = toBase64(new Uint8Array(await photo.blob.arrayBuffer()))
+    photos.push({ id: photo.id, type: photo.type, width: photo.width, height: photo.height, createdAt: photo.createdAt, data })
+  }
   const file: BackupFile = {
     app: 'anota',
     format: FORMAT,
     exportedAt: Date.now(),
     pages: docs.map((doc) => ({ id: doc.pageId, update: toBase64(doc.update) })),
     deleted,
-    photos: [],
+    photos,
   }
   return new Blob([JSON.stringify(file)], { type: 'application/json' })
 }
@@ -56,6 +71,8 @@ export const backupFileName = (date = new Date()) => {
 /** A backup read and checked, ready to import. */
 export interface BackupPlan {
   pages: { id: string; update: Uint8Array }[]
+  /** Photos not on this device yet (a photo never changes, so one already here is skipped). */
+  photos: StoredPhoto[]
   /** Pages not on this device. */
   added: number
   /** Pages on this device too: they are merged. */
@@ -99,9 +116,27 @@ export async function readBackup(file: File): Promise<BackupPlan> {
     }
   }
 
+  const storedPhotos = new Set(await db.photos.toCollection().primaryKeys())
+  const photos: StoredPhoto[] = []
+  for (const entry of Array.isArray(data.photos) ? data.photos : []) {
+    const valid =
+      typeof entry?.id === 'string' && ID.test(entry.id) && typeof entry.type === 'string' && entry.type.startsWith('image/') && typeof entry.data === 'string'
+    if (!valid) throw new BackupError('The backup is damaged: nothing was imported.')
+    if (storedPhotos.has(entry.id)) continue
+    let bytes: Uint8Array
+    try {
+      bytes = fromBase64(entry.data)
+    } catch {
+      throw new BackupError('The backup is damaged: nothing was imported.')
+    }
+    const blob = new Blob([bytes as BlobPart], { type: entry.type })
+    const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0)
+    photos.push({ id: entry.id, blob, type: entry.type, width: num(entry.width), height: num(entry.height), size: blob.size, createdAt: num(entry.createdAt) || Date.now() })
+  }
+
   const existing = new Set(await db.docs.toCollection().primaryKeys())
   const merged = pages.filter((page) => existing.has(page.id)).length
-  return { pages, added: pages.length - merged, merged, exportedAt: typeof data.exportedAt === 'number' ? data.exportedAt : 0 }
+  return { pages, photos, added: pages.length - merged, merged, exportedAt: typeof data.exportedAt === 'number' ? data.exportedAt : 0 }
 }
 
 /**
@@ -109,6 +144,8 @@ export async function readBackup(file: File): Promise<BackupPlan> {
  * through the same path as any edit, so open pages update too.
  */
 export async function importBackup(plan: BackupPlan): Promise<void> {
+  // Photos first, so no imported page points to a photo that isn't here yet.
+  await db.photos.bulkPut(plan.photos)
   for (const page of plan.pages) {
     await changeDoc(page.id, (doc) => Y.applyUpdate(doc, page.update))
   }

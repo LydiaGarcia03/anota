@@ -3,12 +3,24 @@ import '@blocknote/mantine/style.css'
 import { filterSuggestionItems } from '@blocknote/core'
 import { withCollaboration } from '@blocknote/core/yjs'
 import { BlockNoteView } from '@blocknote/mantine'
-import { SideMenu, SideMenuController, SuggestionMenuController, useCreateBlockNote } from '@blocknote/react'
-import { useEffect, type KeyboardEvent } from 'react'
+import {
+  FormattingToolbar,
+  FormattingToolbarController,
+  SideMenu,
+  SideMenuController,
+  SuggestionMenuController,
+  useCreateBlockNote,
+  useSelectedBlocks,
+  type FormattingToolbarProps,
+} from '@blocknote/react'
+import { useEffect, type ClipboardEvent, type DragEvent, type KeyboardEvent } from 'react'
 import type * as Y from 'yjs'
+import { openPhotoViewer, showToast } from '../components/overlays'
 import { contentOf } from '../db/pageMeta'
+import { resolvePhotoUrl } from '../db/photos'
 import { BlockActionsMenu } from './BlockActionsMenu'
 import { copyBlockLink, cursorBlock, duplicateBlock, EditorPageContext, moveBlockTo } from './blockActions'
+import { storeImageFile } from './imageActions'
 import { Outline } from './Outline'
 import { schema, type AnotaEditor } from './schema'
 import { showBlock } from './scrollToBlock'
@@ -36,6 +48,23 @@ function writeAtEnd(editor: AnotaEditor) {
   editor.focus()
 }
 
+/** The text formatting bar; an image has its own toolbar instead. */
+function TextToolbar(props: FormattingToolbarProps) {
+  const selected = useSelectedBlocks()
+  if (selected.some((block) => block.type === 'image')) return null
+  return <FormattingToolbar {...props} />
+}
+
+/** Only images can be added as files: anything else is refused before BlockNote sees it. */
+function refuseOtherFiles(event: ClipboardEvent | DragEvent) {
+  const data = 'clipboardData' in event ? event.clipboardData : event.dataTransfer
+  const files = [...(data?.files ?? [])]
+  if (!files.length || files.every((file) => file.type.startsWith('image/'))) return
+  event.preventDefault()
+  event.stopPropagation()
+  showToast('Only images can be added to a page')
+}
+
 /** BlockNote bound to the page's Y.Doc: its `content` fragment is the source of truth. */
 export function PageEditor({ pageId, doc, theme, blockId, editable = true, onReady }: PageEditorProps) {
   const editor = useCreateBlockNote(
@@ -46,6 +75,9 @@ export function PageEditor({ pageId, doc, theme, blockId, editable = true, onRea
         // Only shown to other people editing at the same time, which Anota doesn't have.
         user: { name: 'User', color: 'var(--accent)' },
       },
+      // Photos are stored on the device (src/db/photos.ts), never uploaded.
+      uploadFile: storeImageFile,
+      resolveFileUrl: async (url) => (await resolvePhotoUrl(url)) ?? url,
     }),
     [doc],
   ) as AnotaEditor
@@ -68,7 +100,12 @@ export function PageEditor({ pageId, doc, theme, blockId, editable = true, onRea
     if (ctrl && !event.shiftKey && !event.altKey && key === 'd') duplicateBlock(editor, cursorBlock(editor))
     else if (ctrl && event.shiftKey && key === 'p') moveBlockTo(editor, pageId, cursorBlock(editor))
     else if (event.altKey && event.shiftKey && key === 'l') void copyBlockLink(pageId, cursorBlock(editor))
-    else return
+    // As in Notion, Space opens a selected image full screen.
+    else if (key === ' ' && !ctrl && !event.altKey && cursorBlock(editor).type === 'image') {
+      const image = document.querySelector<HTMLImageElement>(`.bn-block-outer[data-id="${CSS.escape(cursorBlock(editor).id)}"] .image-frame img`)
+      if (!image) return
+      openPhotoViewer(image.src, image.alt || 'Image')
+    } else return
     event.preventDefault()
   }
 
@@ -81,8 +118,13 @@ export function PageEditor({ pageId, doc, theme, blockId, editable = true, onRea
         className="page-editor"
         slashMenu={false}
         sideMenu={false}
+        formattingToolbar={false}
+        filePanel={false}
         onKeyDownCapture={onKeyDown}
+        onPasteCapture={refuseOtherFiles}
+        onDropCapture={refuseOtherFiles}
       >
+        <FormattingToolbarController formattingToolbar={TextToolbar} />
         <SuggestionMenuController
           triggerCharacter="/"
           getItems={async (query) => filterSuggestionItems(getSlashItems(editor, pageId), query)}

@@ -132,12 +132,13 @@ export function search(tree: PageTree, query: string): SearchResults {
  */
 export async function repairIndex(): Promise<void> {
   const [docIds, rows] = await Promise.all([db.docs.toCollection().primaryKeys(), db.pages.toArray()])
-  const complete = new Set(rows.filter((row) => row.blocks).map((row) => row.id))
+  const isComplete = (row: PageRow | undefined) => !!row?.blocks && !!row.photos
+  const complete = new Set(rows.filter(isComplete).map((row) => row.id))
   for (const id of docIds.filter((docId) => !complete.has(docId))) {
     await db.transaction('rw', db.docs, db.pages, async () => {
       const stored = await db.docs.get(id)
       const row = await db.pages.get(id)
-      if (!stored || row?.blocks) return
+      if (!stored || isComplete(row)) return
       const doc = new Y.Doc()
       Y.applyUpdate(doc, stored.update)
       await db.pages.put(pageRowOf(id, doc, row?.updatedAt ?? stored.updatedAt))

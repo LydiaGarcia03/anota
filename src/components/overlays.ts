@@ -91,6 +91,20 @@ export function hideToast() {
   toast.set(undefined)
 }
 
+/** A photo shown full screen (as Notion's image viewer). */
+export const photoViewer = createStore<{ src: string; name: string; opener: HTMLElement | null } | undefined>(undefined)
+
+export function openPhotoViewer(src: string, name: string) {
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  photoViewer.set({ src, name, opener })
+}
+
+export function closePhotoViewer() {
+  const open = photoViewer.get()
+  photoViewer.set(undefined)
+  if (open?.opener?.isConnected) open.opener.focus()
+}
+
 export interface ConfirmRequest {
   title: string
   text?: string

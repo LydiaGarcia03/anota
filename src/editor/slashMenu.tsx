@@ -6,6 +6,7 @@ import { HeadingIcon, Icon } from '../components/icons/Icon'
 import { pickPage } from '../components/overlays'
 import { createPage } from '../db/pages'
 import { openPage } from '../router'
+import { requestImagePanel } from './imageActions'
 import type { AnotaEditor } from './schema'
 
 // The `/` menu (docs/mock/02-blocks-slash-menu.png), with Anota's names and icons. Badges
@@ -83,6 +84,17 @@ export function getSlashItems(editor: AnotaEditor, pageId: string): DefaultReact
       }),
   }
 
+  const image: DefaultReactSuggestionItem = {
+    title: 'Image',
+    icon: <Icon name="image" />,
+    group: MEDIA,
+    aliases: ['photo', 'picture', 'img', 'upload', 'camera'],
+    onItemClick: () => {
+      const block = insertOrUpdateBlockForSlashMenu(editor, { type: 'image' })
+      requestImagePanel(block.id)
+    },
+  }
+
   return [
     ...(['paragraph', 'heading', 'heading_2', 'heading_3', 'heading_4'] as const).flatMap(item),
     ...(['toggle_heading', 'toggle_heading_2', 'toggle_heading_3'] as const).flatMap(item),
@@ -92,6 +104,7 @@ export function getSlashItems(editor: AnotaEditor, pageId: string): DefaultReact
     ...item('divider'),
     newPage,
     linkToPage,
+    image,
     ...item('code_block'),
     ...item('table'),
   ]

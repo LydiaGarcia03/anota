@@ -52,6 +52,30 @@
   --scrim: rgb(15 20 20 / 30%);
 }
 
+/* Over photos, the same in both themes: the full screen viewer is always dark, and the
+   resize handles sit on the image itself. */
+:root {
+  --photo-scrim: rgb(0 0 0 / 82%);
+  --photo-bar: rgb(20 20 20 / 85%);
+  --photo-text: #e9ebea;
+  --photo-hover: rgb(255 255 255 / 12%);
+  --photo-handle: rgb(0 0 0 / 55%);
+  --photo-handle-line: rgb(255 255 255 / 80%);
+
+  /* Cover gallery (src/pages/coverGallery.ts): pictures, so the same in both themes. */
+  --cover-red: #e0575b;
+  --cover-yellow: #f2c14e;
+  --cover-blue: #2f8fd8;
+  --cover-sand: #f6e7d7;
+  --cover-teal: linear-gradient(120deg, #4fc1b0, #7fd3e6);
+  --cover-pink: linear-gradient(120deg, #f0508c, #f78fb3);
+  --cover-sunset: linear-gradient(120deg, #e9573f, #f2a65a);
+  --cover-dawn: linear-gradient(120deg, #f6d5c3, #9cc3e6);
+  --cover-dusk: linear-gradient(120deg, #3a6fb0, #d95a5a);
+  --cover-plum: linear-gradient(120deg, #7b4ad6, #d64aa1);
+  --cover-ocean: linear-gradient(120deg, #24496b, #c8a48a);
+}
+
 *,
 *::before,
 *::after {

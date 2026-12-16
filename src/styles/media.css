@@ -1,0 +1,507 @@
+/* Photos: the image block, where an image comes from, the full screen viewer and the cover. */
+
+/* Image block, as in Notion */
+.image-block {
+  display: flex;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.image-block.align-center {
+  justify-content: center;
+}
+
+.image-block.align-right {
+  justify-content: flex-end;
+}
+
+.image-figure {
+  position: relative;
+  max-width: 100%;
+  margin: 0;
+}
+
+.image-frame {
+  position: relative;
+  border-radius: 4px;
+}
+
+.image-frame img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  cursor: default;
+}
+
+.image-loading {
+  width: 100%;
+  min-width: 240px;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: var(--hover);
+}
+
+.image-missing {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 240px;
+  padding: 28px 16px;
+  border-radius: 4px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.image-missing a {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The empty block: "Add an image". */
+.image-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 4px 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--hover);
+  color: var(--muted);
+  font-size: 14px;
+  text-align: left;
+}
+
+.image-empty:not(:disabled):hover {
+  color: var(--text);
+}
+
+.image-empty.is-saving {
+  cursor: progress;
+}
+
+/* Resize handles, on both sides; shown on hover. */
+.image-handle {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 48px;
+  max-height: 50%;
+  border: 1px solid var(--photo-handle-line);
+  border-radius: 4px;
+  background: var(--photo-handle);
+  opacity: 0;
+  transform: translateY(-50%);
+  cursor: ew-resize;
+  touch-action: none;
+  transition: opacity 0.12s;
+}
+
+.image-handle.is-left {
+  left: 8px;
+}
+
+.image-handle.is-right {
+  right: 8px;
+}
+
+/* The toolbar at the top right; shown on hover. */
+.image-toolbar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--pop);
+  box-shadow: 0 4px 14px var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.image-figure:hover .image-handle,
+.image-figure.is-active .image-handle,
+.image-figure:hover .image-toolbar,
+.image-figure.is-active .image-toolbar,
+.image-toolbar:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Only the image shows it is selected, not the whole row. */
+.page-editor .node-image.ProseMirror-selectednode,
+.page-editor .node-image.ProseMirror-selectednode > .bn-block-content {
+  outline: none;
+  background: none;
+}
+
+/* Selected (clicked), as Notion's tint. */
+.bn-block-content[data-content-type='image'].ProseMirror-selectednode .image-frame::after,
+.ProseMirror-selectednode > .bn-block-content[data-content-type='image'] .image-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.image-figure figcaption {
+  margin-top: 6px;
+}
+
+.image-caption {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  resize: none;
+  field-sizing: content;
+}
+
+.image-caption::placeholder {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.image-caption:focus-visible {
+  outline: none;
+}
+
+/* Where an image comes from: Gallery, Upload, Link. */
+.image-source {
+  width: 420px;
+  padding: 0;
+}
+
+.image-source-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.image-source-tab,
+.image-source-remove {
+  margin-bottom: -1px;
+  padding: 6px 8px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.image-source-tab[aria-selected='true'] {
+  border-bottom-color: var(--text);
+  color: var(--text);
+}
+
+.image-source-tab:hover,
+.image-source-remove:hover {
+  color: var(--text);
+}
+
+.image-source-remove {
+  margin-left: auto;
+}
+
+.image-source-body {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+}
+
+.image-source-body form {
+  display: grid;
+  gap: 8px;
+}
+
+.image-source-wide {
+  justify-content: center;
+  width: 100%;
+}
+
+.image-source-input {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.image-source-input:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.image-source-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.image-source-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.only-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .only-touch {
+    display: inline-flex;
+  }
+
+  /* No hover on touch: the toolbar stays visible. */
+  .image-toolbar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.alt-text {
+  width: 300px;
+  padding: 10px;
+}
+
+.alt-text-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Page cover, as in Notion: across the whole page, above the title. */
+.page-cover {
+  position: relative;
+  height: 30vh;
+  min-height: 160px;
+  max-height: 280px;
+  overflow: hidden;
+  background: var(--hover);
+}
+
+.page-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.page-cover-fill {
+  position: absolute;
+  inset: 0;
+}
+
+.page-cover.is-repositioning {
+  cursor: move;
+  touch-action: none;
+}
+
+.page-cover-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--photo-bar);
+  color: var(--photo-text);
+  font-size: 13px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.page-cover-actions {
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--pop);
+  box-shadow: 0 2px 8px var(--shadow);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.page-cover:hover .page-cover-actions,
+.page-cover.is-repositioning .page-cover-actions,
+.page-cover-actions:focus-within {
+  opacity: 1;
+}
+
+.page-cover-button {
+  padding: 5px 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.page-cover-button + .page-cover-button {
+  border-left: 1px solid var(--line);
+}
+
+.page-cover-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* With a cover the icon sits over its lower edge. */
+.page.has-cover {
+  padding-top: 0;
+}
+
+.page.has-cover .page-icon-button {
+  position: relative;
+  margin-top: -44px;
+}
+
+.page.has-cover .page-header-actions {
+  padding-top: 12px;
+}
+
+.page-header-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.cover-gallery-title {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cover-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.cover-gallery-item {
+  height: 56px;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cover-gallery-item:hover {
+  opacity: 0.85;
+}
+
+.cover-gallery-item.is-current {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .page-cover-actions {
+    opacity: 1;
+  }
+}
+
+/* Full screen viewer */
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: var(--photo-scrim);
+}
+
+.photo-viewer-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 48px;
+  overflow: hidden;
+}
+
+.photo-viewer-stage.is-zoomed {
+  overflow: auto;
+}
+
+.photo-viewer-stage img {
+  /* Fitted to the screen at 100%; the zoom scales from there. */
+  max-width: calc(100vw - 96px);
+  max-height: calc(100dvh - 96px);
+  object-fit: contain;
+  transition: transform 0.15s;
+}
+
+.photo-viewer-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  background: var(--photo-bar);
+  transform: translateX(-50%);
+  transition: opacity 0.2s;
+}
+
+.photo-viewer-bar.is-hidden {
+  opacity: 0;
+}
+
+.photo-viewer-bar .icon-button {
+  color: var(--photo-text);
+}
+
+.photo-viewer-bar .icon-button:hover {
+  background: var(--photo-hover);
+}
+
+.photo-viewer-bar .icon-button:disabled {
+  opacity: 0.4;
+}
+
+.photo-viewer-zoom {
+  min-width: 44px;
+  color: var(--photo-text);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 599px) {
+  .image-source {
+    width: calc(100vw - 16px);
+  }
+
+  .photo-viewer-stage {
+    padding: 12px;
+  }
+
+  .photo-viewer-stage img {
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 96px);
+  }
+}

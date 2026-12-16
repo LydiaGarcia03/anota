@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { ConfirmDialog } from './components/ConfirmDialog'
 import { openSearch } from './components/overlays'
 import { PagePicker } from './components/PagePicker'
+import { PhotoViewer } from './components/PhotoViewer'
 import { SearchDialog } from './components/SearchDialog'
 import { Sidebar } from './components/sidebar/Sidebar'
 import { Toast } from './components/Toast'
 import { TopBar } from './components/TopBar'
 import { usePageTree } from './db/hooks'
+import { removeUnusedPhotos } from './db/photos'
 import { repairIndex } from './db/search'
 import { ancestorsOf, isInTrash } from './db/tree'
 import { HomeScreen } from './pages/HomeScreen'
@@ -54,7 +56,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    void repairIndex().catch((error: unknown) => console.error('Rebuilding the page index failed', error))
+    // Photos are cleaned up only once every page lists the photos it uses.
+    void repairIndex()
+      .then(() => removeUnusedPhotos())
+      .catch((error: unknown) => console.error('Rebuilding the page index failed', error))
   }, [])
 
   useEffect(() => {
@@ -84,6 +89,7 @@ export default function App() {
       <PagePicker />
       <SearchDialog />
       <ConfirmDialog />
+      <PhotoViewer />
       <Toast />
     </PagesContext.Provider>
   )

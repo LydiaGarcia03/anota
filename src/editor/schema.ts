@@ -1,17 +1,17 @@
 import { BlockNoteSchema, createCodeBlockSpec, createHeadingBlockSpec, defaultBlockSpecs } from '@blocknote/core'
-import { createCallout, createPageLink } from './blocks'
+import { createCallout, createImage, createPageLink } from './blocks'
 import './toggles'
 
-// The blocks of Phase 1 (docs/roadmap.md). Photos and files come in Phase 3, so the media
-// blocks are left out for now. Block names and props are stored in every page: a change here
-// needs a migration of the stored pages.
+// The blocks of the editor (docs/roadmap.md). Images are Anota's own (stored on the device);
+// audio, video and other files are not offered. Block names and props are stored in every
+// page: a change here needs a migration of the stored pages.
 
 const {
   audio: _audio,
   file: _file,
   image: _image,
   video: _video,
-  ...phase1Blocks
+  ...textBlocks
 } = defaultBlockSpecs
 
 export const codeLanguages: Record<string, { name: string; aliases?: string[] }> = {
@@ -34,7 +34,8 @@ export const codeLanguages: Record<string, { name: string; aliases?: string[] }>
 
 export const schema = BlockNoteSchema.create({
   blockSpecs: {
-    ...phase1Blocks,
+    ...textBlocks,
+    image: createImage(),
     heading: createHeadingBlockSpec({ levels: [1, 2, 3, 4], allowToggleHeadings: true }),
     codeBlock: createCodeBlockSpec({ defaultLanguage: 'text', supportedLanguages: codeLanguages }),
     callout: createCallout(),

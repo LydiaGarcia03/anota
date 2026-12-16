@@ -11,6 +11,8 @@ import { openHome } from '../router'
 import { PageEditor } from '../editor/PageEditor'
 import type { AnotaEditor } from '../editor/schema'
 import { useIsDark } from '../theme'
+import { randomGalleryCover } from './coverGallery'
+import { PageCover } from './PageCover'
 
 interface PageScreenProps {
   pageId: string
@@ -59,20 +61,33 @@ function PageBody({ pageId, blockId, doc, inTrash }: PageScreenProps & { doc: Y.
     editor.focus()
   }
 
+  const hasCover = !!meta.cover
   return (
-    <article className="page">
+    <>
+      {hasCover && <PageCover doc={doc} cover={meta.cover} coverY={meta.coverY} editable={!inTrash} />}
+    <article className={hasCover ? 'page has-cover' : 'page'}>
       <div className="page-header">
-        {meta.icon ? (
+        {meta.icon && (
           <button type="button" className="page-icon-button" aria-label="Change icon" disabled={inTrash} onClick={(event) => setIconAnchor(event.currentTarget)}>
             <PageIcon icon={meta.icon} size={56} />
           </button>
-        ) : (
-          !inTrash && (
-            <button type="button" className="add-icon-button" onClick={(event) => setIconAnchor(event.currentTarget)}>
-              <Icon name="smile" />
-              Add icon
-            </button>
-          )
+        )}
+        {/* Shown on hover above the title, as in Notion. */}
+        {!inTrash && (!meta.icon || !hasCover) && (
+          <div className="page-header-actions">
+            {!meta.icon && (
+              <button type="button" className="add-icon-button" onClick={(event) => setIconAnchor(event.currentTarget)}>
+                <Icon name="smile" />
+                Add icon
+              </button>
+            )}
+            {!hasCover && (
+              <button type="button" className="add-icon-button" onClick={() => writeMeta(doc, { cover: randomGalleryCover(), coverY: 50 })}>
+                <Icon name="image" />
+                Add cover
+              </button>
+            )}
+          </div>
         )}
         <textarea
           className="page-title"
@@ -97,6 +112,7 @@ function PageBody({ pageId, blockId, doc, inTrash }: PageScreenProps & { doc: Y.
         <IconPicker anchor={iconAnchor} icon={meta.icon} onChange={(icon) => writeMeta(doc, { icon })} onClose={() => setIconAnchor(undefined)} />
       )}
     </article>
+    </>
   )
 }
 

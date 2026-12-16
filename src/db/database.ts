@@ -31,6 +31,20 @@ export interface PageRow {
   updatedAt: number
   /** The text of each block, for search. Missing in rows saved before it existed. */
   blocks?: SearchBlock[]
+  /** Ids of the photos the page shows (blocks and cover). Missing in rows saved before photos. */
+  photos?: string[]
+}
+
+/** A photo, compressed on the device. It never changes: a new photo gets a new id. */
+export interface StoredPhoto {
+  id: string
+  blob: Blob
+  /** MIME type, e.g. `image/webp`. */
+  type: string
+  width: number
+  height: number
+  size: number
+  createdAt: number
 }
 
 /** A block with text, as the search sees it. Nested blocks are listed after their parent. */
@@ -51,6 +65,7 @@ export const db = new Dexie('anota') as Dexie & {
   docs: EntityTable<StoredDoc, 'pageId'>
   pages: EntityTable<PageRow, 'id'>
   deleted: EntityTable<DeletedPage, 'id'>
+  photos: EntityTable<StoredPhoto, 'id'>
 }
 
 db.version(1).stores({
@@ -61,4 +76,10 @@ db.version(1).stores({
 // Adds the list of pages deleted forever. Nothing to move: the table starts empty.
 db.version(2).stores({
   deleted: 'id',
+})
+
+// Adds photos (Phase 3). Nothing to move: the table starts empty, and rows without
+// `photos` get it from repairIndex at startup.
+db.version(3).stores({
+  photos: 'id',
 })
