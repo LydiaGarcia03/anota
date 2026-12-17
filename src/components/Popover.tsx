@@ -45,9 +45,10 @@ export function Popover({ anchor, onClose, label, className, role = 'dialog', ch
     focused.current = true
     const panel = ref.current
     if (panel?.contains(document.activeElement)) return
-    // A text field first (e.g. a search above a list of buttons), then the first control.
+    // A text field first (e.g. a search above a list of buttons), then a choice, then the first control.
     const first =
       panel?.querySelector<HTMLElement>('input:not([type="checkbox"]):not([disabled]), textarea') ??
+      panel?.querySelector<HTMLElement>('select') ??
       panel?.querySelector<HTMLElement>('button, input, [tabindex="0"]')
     ;(first ?? panel)?.focus()
   }, [position])
