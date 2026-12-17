@@ -1,7 +1,6 @@
-import { useMemo, useState } from 'react'
-import { shownPages } from '../../db/tree'
+import { useState } from 'react'
 import { usePages } from '../../pagesContext'
-import { recentPages, sidebarHidden } from '../../prefs'
+import { sidebarHidden } from '../../prefs'
 import { SETTINGS_HREF } from '../../router'
 import { Icon } from '../icons/Icon'
 import { openSearch } from '../overlays'
@@ -9,25 +8,19 @@ import { addPage } from '../pageActions'
 import { TrashPanel } from '../TrashPanel'
 import { PageList } from './PageList'
 import { PageTreeItem } from './PageTreeItem'
+import { useShortcuts } from './shortcuts'
 
 const RECENTS_SHOWN = 3
 
 /** The sidebar (docs/mock/01-page-toggles.png). */
-export function Sidebar({ currentId, inSettings, onNavigate }: { currentId?: string; inSettings: boolean; onNavigate: () => void }) {
+export function Sidebar({ currentId, inSettings }: { currentId?: string; inSettings: boolean }) {
   const tree = usePages()
-  const recentIds = recentPages.use()
   const [trashAnchor, setTrashAnchor] = useState<HTMLElement>()
   const topLevel = tree.childrenOf.get('') ?? []
-  const { recents, favorites } = useMemo(() => {
-    const shown = new Map(shownPages(tree).map((page) => [page.id, page]))
-    return {
-      recents: recentIds.flatMap((id) => shown.get(id) ?? []).slice(0, RECENTS_SHOWN),
-      favorites: [...shown.values()].filter((page) => page.favorite).sort((a, b) => a.title.localeCompare(b.title)),
-    }
-  }, [tree, recentIds])
+  const { recents, favorites } = useShortcuts(RECENTS_SHOWN)
 
   return (
-    <aside className="sidebar" aria-label="Sidebar" onClick={(event) => (event.target as Element).closest('a') && onNavigate()}>
+    <aside className="sidebar" aria-label="Sidebar">
       <div className="sidebar-head">
         <a className="brand" href="#/">
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="24" height="24" />

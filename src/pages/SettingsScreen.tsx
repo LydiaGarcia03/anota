@@ -5,11 +5,12 @@ import { askConfirm, showToast } from '../components/overlays'
 import { Menu } from '../components/Popover'
 import { backupFileName, BackupError, exportBackup, importBackup, readBackup } from '../db/backup'
 import { download } from '../download'
+import { installApp, useInstallState, type InstallState } from '../install'
 import { openPage } from '../router'
 import { setTheme, useThemeChoice, type ThemeChoice } from '../theme'
 
-// Settings (docs/mock/09-settings-sync.png). Google Drive sync comes in Phase 5 and
-// "Install" in Phase 4: their sections are added then.
+// Settings (docs/mock/09-settings-sync.png). Google Drive sync comes in Phase 5: its section
+// is added then.
 
 function Row({ icon, title, text, children }: { icon: UiIconName; title: string; text: string; children: ReactNode }) {
   return (
@@ -26,8 +27,15 @@ function Row({ icon, title, text, children }: { icon: UiIconName; title: string;
 
 const themeNames: Record<ThemeChoice, string> = { system: 'Same as the device', light: 'Light', dark: 'Dark' }
 
+const installText: Record<InstallState, string> = {
+  ready: 'Opens full screen and works without internet.',
+  installed: 'Opens full screen and works without internet.',
+  unavailable: 'Opens full screen and works without internet. If the button is off, use Chrome’s menu: Install app or Add to home screen.',
+}
+
 export function SettingsScreen() {
   const theme = useThemeChoice()
+  const install = useInstallState()
   const [themeMenu, setThemeMenu] = useState<HTMLElement>()
   const [busy, setBusy] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -140,6 +148,18 @@ export function SettingsScreen() {
             Switch theme
           </button>
         </Row>
+        <Row icon="phone" title="Install on this device" text={installText[install]}>
+          {install === 'installed' ? (
+            <span className="settings-row-state">Installed</span>
+          ) : (
+            <button type="button" className="secondary-button" disabled={install !== 'ready'} onClick={() => void installApp()}>
+              Install
+            </button>
+          )}
+        </Row>
+        <p className="settings-version">
+          {__APP__.name} {__APP__.version} · Updates arrive in the background.
+        </p>
       </section>
 
       {themeMenu && (

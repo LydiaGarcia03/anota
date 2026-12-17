@@ -34,7 +34,7 @@ Type: Inter for the interface and notes, JetBrains Mono for code, both bundled w
 ## Layout
 
 - Computer: 256 px sidebar (can be hidden), 44 px top bar, text column of 760 px, databases up to 1040 px.
-- Phone (below 600 px): no sidebar. Home is recents + tree; bottom bar with home, search, new page, settings. While editing, the bar becomes the formatting bar.
+- Phone (below 600 px): no sidebar. Home is recents + tree; bottom bar with home, search, new page, settings. While editing, the bar becomes the formatting bar. Classes `only-wide` and `only-narrow` hide what one of the two doesn't show; the phone's styles are in `src/styles/phone.css`.
 - Widths used in `@media`: 600 px and 900 px. Don't add others without a reason.
 - Grid columns that hold page content are `minmax(0, 1fr)`, so a long line never widens the page.
 

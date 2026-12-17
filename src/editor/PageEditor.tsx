@@ -18,6 +18,7 @@ import type * as Y from 'yjs'
 import { openPhotoViewer, showToast } from '../components/overlays'
 import { contentOf } from '../db/pageMeta'
 import { resolvePhotoUrl } from '../db/photos'
+import { clearActiveEditor, keepsEditing, setActiveEditor, setEditing } from './activeEditor'
 import { BlockActionsMenu } from './BlockActionsMenu'
 import { copyBlockLink, cursorBlock, duplicateBlock, EditorPageContext, moveBlockTo } from './blockActions'
 import { storeImageFile } from './imageActions'
@@ -86,6 +87,20 @@ export function PageEditor({ pageId, doc, theme, blockId, editable = true, onRea
     onReady?.(editor)
   }, [editor, onReady])
 
+  // The phone's formatting bar works on this editor while the cursor is in it.
+  useEffect(() => {
+    if (!editable) return
+    setActiveEditor(editor, pageId)
+    return () => clearActiveEditor(editor)
+  }, [editor, pageId, editable])
+
+  /** After the focus settles: still in the text, or in a sheet or bar that keeps it. */
+  const onBlur = () =>
+    setTimeout(() => {
+      const focused = document.activeElement
+      setEditing(!!focused && (keepsEditing(focused) || !!focused.closest('.page-editor')))
+    })
+
   useEffect(() => {
     if (!blockId) return
     // After the blocks are drawn.
@@ -121,6 +136,8 @@ export function PageEditor({ pageId, doc, theme, blockId, editable = true, onRea
         formattingToolbar={false}
         filePanel={false}
         onKeyDownCapture={onKeyDown}
+        onFocus={() => editable && setEditing(true)}
+        onBlur={onBlur}
         onPasteCapture={refuseOtherFiles}
         onDropCapture={refuseOtherFiles}
       >

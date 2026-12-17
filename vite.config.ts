@@ -12,9 +12,12 @@ export default defineConfig({
     react(),
     // index.html's %APP_NAME% (the tab's title).
     { name: 'app-config-html', transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', app.name) },
-    // Installable app + offline app shell. The notes are in IndexedDB.
+    // Installable app + offline app shell. The notes are in IndexedDB. A new version waits
+    // until the app is hidden (src/update.ts), so it never reloads under someone writing.
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
+      injectRegister: false,
+      devOptions: { enabled: false },
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: app.name,

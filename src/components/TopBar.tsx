@@ -8,34 +8,44 @@ import { pageHref } from '../router'
 import { setTheme, useIsDark } from '../theme'
 import { Icon, PageIcon } from './icons/Icon'
 import { choosePageParent, copyPageLink, exportPageMarkdown, moveToTrash } from './pageActions'
+import { OfflineBadge } from './OfflineBadge'
 import { Menu } from './Popover'
 
 interface TopBarProps {
   pageId?: string
   /** A screen that isn't a page, e.g. "Settings", shown as the breadcrumb. */
   screen?: 'Settings'
-  /** Opens the sidebar over the page on the phone. */
-  onOpenNav: () => void
 }
 
-/** Breadcrumb, when the page was edited, and page actions (docs/mock/01-page-toggles.png). */
-export function TopBar({ pageId, screen, onOpenNav }: TopBarProps) {
+/**
+ * Breadcrumb, when the page was edited, and page actions (docs/mock/01-page-toggles.png).
+ * On the phone: back to the parent page (or home) and the page actions
+ * (docs/mock/11-phone-page.png); the home has its own header there.
+ */
+export function TopBar({ pageId, screen }: TopBarProps) {
   const tree = usePages()
   const hidden = sidebarHidden.use()
   const isDark = useIsDark()
   const now = useNow()
   const page = pageId ? tree.byId.get(pageId) : undefined
   const trail = page ? [...ancestorsOf(tree, page.id), page] : []
+  const parent = trail.at(-2)
 
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement>()
   const inTrash = page ? isInTrash(tree, page.id) : false
 
   return (
-    <header className="topbar">
-      <button type="button" className={hidden ? 'icon-button' : 'icon-button only-phone'} aria-label="Show sidebar" title="Show sidebar" onClick={() => (window.matchMedia('(max-width: 599px)').matches ? onOpenNav() : sidebarHidden.set(false))}>
-        <Icon name="sidebar" />
-      </button>
-      <nav className="breadcrumb" aria-label="Breadcrumb">
+    <header className={page || screen ? 'topbar' : 'topbar is-home'}>
+      {hidden && (
+        <button type="button" className="icon-button only-wide" aria-label="Show sidebar" title="Show sidebar" onClick={() => sidebarHidden.set(false)}>
+          <Icon name="sidebar" />
+        </button>
+      )}
+      <a className="topbar-back only-narrow" href={parent ? pageHref(parent.id) : '#/'} draggable={false}>
+        <Icon name="back" size={20} />
+        <span>{parent ? parent.title || 'Untitled' : 'Home'}</span>
+      </a>
+      <nav className="breadcrumb only-wide" aria-label="Breadcrumb">
         {screen && (
           <span className="breadcrumb-item" aria-current="page">
             <Icon name="settings" size={14} />
@@ -52,12 +62,13 @@ export function TopBar({ pageId, screen, onOpenNav }: TopBarProps) {
           </Fragment>
         ))}
       </nav>
+      <OfflineBadge />
       {page && <span className="topbar-edited">Edited {timeAgo(page.updatedAt, now)}</span>}
-      <button type="button" className="icon-button" aria-label={isDark ? 'Use light theme' : 'Use dark theme'} title={isDark ? 'Light theme' : 'Dark theme'} onClick={() => setTheme(isDark ? 'light' : 'dark')}>
+      <button type="button" className="icon-button only-wide" aria-label={isDark ? 'Use light theme' : 'Use dark theme'} title={isDark ? 'Light theme' : 'Dark theme'} onClick={() => setTheme(isDark ? 'light' : 'dark')}>
         <Icon name={isDark ? 'sun' : 'moon'} />
       </button>
       {page && (
-        <button type="button" className="icon-button" aria-label="Copy link to page" title="Copy link" onClick={() => void copyPageLink(page.id)}>
+        <button type="button" className="icon-button only-wide" aria-label="Copy link to page" title="Copy link" onClick={() => void copyPageLink(page.id)}>
           <Icon name="link" />
         </button>
       )}
