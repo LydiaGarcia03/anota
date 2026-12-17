@@ -46,10 +46,12 @@ How User takes notes today (seen in her current app, with her permission): deep 
 
 ## Phase 5: Google Drive sync
 
-- [ ] Sign in with Google, hidden app folder, one file per page, photos uploaded once
-- [ ] Edits made on two devices merge without asking
-- [ ] "Sync paused · Sign in" when the access expires; nothing is lost
-- [ ] Deletions sync; a page edited on one device and deleted on the other is kept
+- [x] Sign in with Google, hidden app folder, one file per page, photos uploaded once
+- [x] Edits made on two devices merge without asking
+- [x] "Sync paused · Sign in" when the access expires; nothing is lost
+- [x] Deletions sync; a page edited on one device and deleted on the other is kept
+- [x] Checked with User's Google account on the computer (the engine was also tested against a fake Drive)
+- [ ] Checked on the phone, syncing with the computer
 
 ## Phase 6: Databases (after the MVP)
 

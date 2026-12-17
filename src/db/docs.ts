@@ -1,4 +1,5 @@
 import * as Y from 'yjs'
+import { notifyLocalChange } from './changes'
 import { db } from './database'
 import { pageRowOf } from './pageMeta'
 
@@ -97,6 +98,7 @@ function save(pageId: string, entry: Entry): Promise<void> {
         await db.pages.put(pageRowOf(pageId, entry.doc, now))
       }),
     )
+    .then(notifyLocalChange)
     .catch((error: unknown) => {
       // The changes stay in memory and are saved with the next change or when the app is hidden.
       entry.dirty = true

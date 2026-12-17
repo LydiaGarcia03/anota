@@ -78,6 +78,39 @@
   text-decoration: none;
 }
 
+/* Sync state under a line, at the very foot (docs/mock/09-settings-sync.png). */
+.sync-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 8px 2px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.sync-line:not(:disabled):hover {
+  color: var(--text);
+}
+
+.sync-line:disabled {
+  cursor: default;
+}
+
+.sync-line.is-ok .icon {
+  color: var(--green);
+}
+
+.sync-line.is-warn {
+  color: var(--accent);
+}
+
 .sidebar-item:hover,
 .sidebar-item[aria-expanded='true'] {
   background: var(--hover);

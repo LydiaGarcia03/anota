@@ -5,9 +5,10 @@ import { addPage } from '../components/pageActions'
 import { PageList } from '../components/sidebar/PageList'
 import { PageTreeItem } from '../components/sidebar/PageTreeItem'
 import { useShortcuts } from '../components/sidebar/shortcuts'
+import { SyncStatusLine } from '../components/SyncStatusLine'
 import { TrashPanel } from '../components/TrashPanel'
 import { usePages } from '../pagesContext'
-import { pageHref } from '../router'
+import { pageHref, SETTINGS_HREF } from '../router'
 
 const RECENT_CARDS = 8
 
@@ -99,6 +100,7 @@ function PhoneHome() {
           <Icon name="trash" />
           <span>Trash</span>
         </button>
+        <SyncStatusLine settingsHref={SETTINGS_HREF} />
       </div>
       {trashAnchor && <TrashPanel anchor={trashAnchor} onClose={() => setTrashAnchor(undefined)} />}
     </div>

@@ -20,7 +20,7 @@ function write(key: string, value: unknown) {
 }
 
 /** A small preference stored as JSON, shared by every component that reads it. */
-function createPref<T>(key: string, fallback: T) {
+export function createPref<T>(key: string, fallback: T) {
   let value = read(key, fallback)
   const listeners = new Set<() => void>()
   const subscribe = (onChange: () => void) => {

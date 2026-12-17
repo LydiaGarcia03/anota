@@ -33,7 +33,7 @@ Dexie database `anota`:
 | `pages` | id | Index derived from `meta` (title, icon, parentId, order, kind, favorite, trashedAt, updatedAt) and, for search, the text of each block with its id and type |
 | `deleted` | id | Pages deleted forever and when, so sync deletes them elsewhere (`deleted.json`) |
 | `photos` | id | Blob, type, width, height, size |
-| `sync` | fileName | Drive file id, MD5 and the Yjs state vector at the last sync |
+| `sync` | fileName | Drive file id and MD5 at the last sync, and for a page its `docs.updatedAt` then |
 
 Rules:
 
@@ -71,6 +71,13 @@ Files in the app folder: `page-<id>.bin` (encoded Y.Doc), `photo-<id>.<ext>`, `d
 
 For each page: unchanged on both sides, skip; changed here, upload; changed in Drive, download and `Y.applyUpdate`; changed on both, download, merge, upload. No conflict question, because Yjs merges both.
 
+- Code: `src/sync/googleAuth.ts` (sign-in), `drive.ts` (REST), `sync.ts` (engine and status); device reads and writes in `src/db/syncData.ts`. The client ID is `googleClientId` in `app.config.json`.
+- Changed here: `docs.updatedAt` differs from the one recorded at the last sync. Changed in Drive: the file's MD5 differs from the recorded one. A page with no record counts as changed on both sides (merged, never replaced).
+- After merging a page from Drive, it is sent back when this device has edits Drive lacks (its state vector differs from the file's).
+- Saves and "delete forever" announce a change (`src/db/changes.ts`); sync waits 3 s after the last one. It also runs at start, when the connection returns, when the app is hidden with changes waiting, when it comes back, and every minute while on screen with a valid sign-in. Sync's own writes don't announce a change.
+- Photos: every photo here missing in Drive is sent first (`photo-<id>.<ext>`, type and size in `appProperties`); photos the pages here show and this device lacks are downloaded. A photo in Drive that no page here shows is deleted after two days (another device may still be sending its page), and never while some index row doesn't list its photos.
+- Deletions: a page here that was synced, is gone from Drive and is listed in `deleted.json` is deleted here, unless it changed here since the last sync (then it is sent again and leaves `deleted.json`). A page deleted here whose Drive file is unchanged since the last sync is deleted in Drive and added to `deleted.json`; changed there, it comes back here.
+- Sign-in state lives in localStorage (`anota.sync.*`). Disconnecting or another account clears the `sync` table: the next sync then merges every page, so pages deleted while disconnected may come back.
 - Detect changes in Drive by `md5Checksum`, never by `version` (Drive raises it for changes nobody made).
 - The device is written before Drive. An error at any point leaves the device's data as it was.
 - Drive has no safe "write only if unchanged": after an upload, the next sync compares again and merges what another device wrote in between.

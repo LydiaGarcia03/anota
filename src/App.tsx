@@ -13,6 +13,7 @@ import { removeUnusedPhotos } from './db/photos'
 import { repairIndex } from './db/search'
 import { ancestorsOf, isInTrash } from './db/tree'
 import { useOnline } from './network'
+import { startAutoSync } from './sync/sync'
 import { HomeScreen } from './pages/HomeScreen'
 import { PageScreen } from './pages/PageScreen'
 import { SettingsScreen } from './pages/SettingsScreen'
@@ -62,6 +63,8 @@ export default function App() {
     void repairIndex()
       .then(() => removeUnusedPhotos())
       .catch((error: unknown) => console.error('Rebuilding the page index failed', error))
+      // Sync also needs every page to list its photos (it deletes unused photos in Drive).
+      .then(startAutoSync)
   }, [])
 
   // Going offline is said once; the badge in the top bar stays while it lasts.

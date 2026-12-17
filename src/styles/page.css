@@ -167,6 +167,12 @@
   font-size: 14px;
 }
 
+.settings-sync-error {
+  margin: 0 0 8px 34px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
 .settings-version {
   margin: 12px 0 0;
   color: var(--muted);

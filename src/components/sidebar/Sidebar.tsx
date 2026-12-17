@@ -5,6 +5,7 @@ import { SETTINGS_HREF } from '../../router'
 import { Icon } from '../icons/Icon'
 import { openSearch } from '../overlays'
 import { addPage } from '../pageActions'
+import { SyncStatusLine } from '../SyncStatusLine'
 import { TrashPanel } from '../TrashPanel'
 import { PageList } from './PageList'
 import { PageTreeItem } from './PageTreeItem'
@@ -73,6 +74,7 @@ export function Sidebar({ currentId, inSettings }: { currentId?: string; inSetti
           <Icon name="settings" />
           <span>Settings</span>
         </a>
+        <SyncStatusLine settingsHref={SETTINGS_HREF} />
       </div>
       {trashAnchor && <TrashPanel anchor={trashAnchor} onClose={() => setTrashAnchor(undefined)} />}
     </aside>

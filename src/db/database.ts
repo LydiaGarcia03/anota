@@ -61,11 +61,23 @@ export interface DeletedPage {
   deletedAt: number
 }
 
+/** What this device last synced of one Drive file (src/sync/sync.ts). */
+export interface SyncRecord {
+  /** e.g. `page-<id>.bin`, `photo-<id>.webp`, `deleted.json`. */
+  fileName: string
+  fileId: string
+  /** The Drive file's MD5 when last synced: a different one means another device changed it. */
+  md5: string
+  /** A page's `docs.updatedAt` when last synced: a different one means it changed here. */
+  localUpdatedAt?: number
+}
+
 export const db = new Dexie('anota') as Dexie & {
   docs: EntityTable<StoredDoc, 'pageId'>
   pages: EntityTable<PageRow, 'id'>
   deleted: EntityTable<DeletedPage, 'id'>
   photos: EntityTable<StoredPhoto, 'id'>
+  sync: EntityTable<SyncRecord, 'fileName'>
 }
 
 db.version(1).stores({
@@ -82,4 +94,10 @@ db.version(2).stores({
 // `photos` get it from repairIndex at startup.
 db.version(3).stores({
   photos: 'id',
+})
+
+// Adds what Drive sync (Phase 5) remembers per file. Nothing to move: the table starts
+// empty, and the first sync compares every page.
+db.version(4).stores({
+  sync: 'fileName',
 })

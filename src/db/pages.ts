@@ -1,4 +1,5 @@
 import { appendBlocks, findBlockXml, hasPageLink, newBlockXml, removePageLinks } from './blocksXml'
+import { notifyLocalChange } from './changes'
 import { db } from './database'
 import { acquireDoc, changeDoc, createDoc, forgetDocs, releaseDoc } from './docs'
 import { orderBetween } from './order'
@@ -137,6 +138,7 @@ export async function deletePageForever(id: string) {
     await db.pages.bulkDelete([...ids])
     await db.deleted.bulkPut([...ids].map((deletedId) => ({ id: deletedId, deletedAt: now })))
   })
+  notifyLocalChange()
   if (parentId && !ids.has(parentId) && rows.some((row) => row.id === parentId)) {
     await changeDoc(parentId, (doc) => removePageLinks(contentOf(doc), id))
   }

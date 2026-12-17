@@ -6,11 +6,13 @@ import { Menu } from '../components/Popover'
 import { backupFileName, BackupError, exportBackup, importBackup, readBackup } from '../db/backup'
 import { download } from '../download'
 import { installApp, useInstallState, type InstallState } from '../install'
+import { useOnline } from '../network'
 import { openPage } from '../router'
+import { signIn, signOut, syncNow, useSyncStatus } from '../sync/sync'
+import { syncLine, timeAgo } from '../sync/syncText'
 import { setTheme, useThemeChoice, type ThemeChoice } from '../theme'
 
-// Settings (docs/mock/09-settings-sync.png). Google Drive sync comes in Phase 5: its section
-// is added then.
+// Settings (docs/mock/09-settings-sync.png).
 
 function Row({ icon, title, text, children }: { icon: UiIconName; title: string; text: string; children: ReactNode }) {
   return (
@@ -22,6 +24,67 @@ function Row({ icon, title, text, children }: { icon: UiIconName; title: string;
       </div>
       {children}
     </div>
+  )
+}
+
+/** Google Drive sync (docs/mock/09-settings-sync.png). */
+function SyncSection() {
+  const status = useSyncStatus()
+  const online = useOnline()
+  const line = syncLine(status, online)
+  const syncing = status.phase === 'syncing'
+
+  if (!status.email) {
+    return (
+      <section className="settings-card" aria-labelledby="settings-sync">
+        <h2 id="settings-sync">Google Drive sync</h2>
+        <Row icon="cloud" title="Not connected" text="Your pages on every device, through a private folder in your Drive.">
+          <button type="button" className="primary-button" disabled={!online} onClick={() => void signIn()}>
+            Connect
+          </button>
+        </Row>
+        {status.error && <p className="settings-sync-error">{status.error}</p>}
+      </section>
+    )
+  }
+
+  const state = status.phase === 'idle' && status.lastSync ? `${line.text} · ${timeAgo(status.lastSync)}` : line.text
+  return (
+    <section className="settings-card" aria-labelledby="settings-sync">
+      <h2 id="settings-sync">Google Drive sync</h2>
+      <Row icon={line.icon} title={`Connected · ${status.email}`} text={`Pages and photos go to a private app folder in your Drive. ${state}.`}>
+        <button type="button" className="primary-button" disabled={syncing || !online} onClick={() => void syncNow(true)}>
+          {syncing ? 'Syncing…' : 'Sync now'}
+        </button>
+      </Row>
+      {status.error && <p className="settings-sync-error">{status.error}</p>}
+      <Row icon="image" title="Photos" text="Compressed on this device, then uploaded once in the background.">
+        {null}
+      </Row>
+      <Row icon="clock" title="When Google asks again" text="Access lasts about an hour. Keep writing: changes wait here and one tap sends them.">
+        <button type="button" className="secondary-button" disabled={!online || syncing} onClick={() => void syncNow(true)}>
+          Sign in
+        </button>
+      </Row>
+      <Row icon="signOut" title="Disconnect this device" text="Stops syncing here. Your pages stay on this device and in your Drive.">
+        <button
+          type="button"
+          className="secondary-button"
+          disabled={syncing}
+          onClick={() =>
+            askConfirm({
+              title: 'Disconnect Google Drive?',
+              text: 'This device stops syncing. Nothing is deleted, here or in your Drive.',
+              confirmLabel: 'Disconnect',
+              danger: false,
+              onConfirm: () => void signOut(),
+            })
+          }
+        >
+          Disconnect
+        </button>
+      </Row>
+    </section>
   )
 }
 
@@ -114,6 +177,8 @@ export function SettingsScreen() {
   return (
     <div className="settings">
       <h1>Settings</h1>
+
+      <SyncSection />
 
       <section className="settings-card" aria-labelledby="settings-data">
         <h2 id="settings-data">Your data</h2>
