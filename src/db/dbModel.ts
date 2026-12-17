@@ -44,7 +44,10 @@ export interface DateValue {
 
 export type PropValue = string | number | boolean | string[] | DateValue | null
 
-export type ViewType = 'table' | 'board' | 'list'
+export type ViewType = 'table' | 'board' | 'list' | 'calendar' | 'timeline'
+
+/** How much a timeline shows: one day is wide (week), medium (month) or narrow (year). */
+export type TimelineScale = 'week' | 'month' | 'year'
 
 export type FilterOp =
   | 'contains'
@@ -91,12 +94,18 @@ export interface View {
   groupBy?: string
   /** Group keys folded (table) or hidden (board). */
   collapsed?: string[]
+  /** The date property a calendar or timeline places rows by. */
+  dateBy?: string
+  scale?: TimelineScale
 }
 
 /** Types a view can group by. */
 export const GROUPABLE: PropertyType[] = ['select', 'status', 'multiSelect', 'checkbox']
 
-export const viewTypeNames: Record<ViewType, string> = { table: 'Table', board: 'Board', list: 'List' }
+export const viewTypeNames: Record<ViewType, string> = { table: 'Table', board: 'Board', list: 'List', calendar: 'Calendar', timeline: 'Timeline' }
+
+/** Views that place rows by a date. */
+export const isDateView = (type: ViewType) => type === 'calendar' || type === 'timeline'
 
 /** The title is a property too, kept in the page's `meta.title`. */
 export const TITLE_ID = 'title'

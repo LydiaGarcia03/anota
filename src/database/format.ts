@@ -18,7 +18,7 @@ export const typeIcons: Record<PropertyType, UiIconName> = {
   phone: 'propPhone',
 }
 
-export const viewIcons: Record<ViewType, UiIconName> = { table: 'table', board: 'board', list: 'propMulti' }
+export const viewIcons: Record<ViewType, UiIconName> = { table: 'table', board: 'board', list: 'propMulti', calendar: 'propDate', timeline: 'timeline' }
 
 /** `YYYY-MM-DD` as a local date. */
 export function parseDay(day: string): Date | undefined {

@@ -1,6 +1,7 @@
 import type * as Y from 'yjs'
 import {
   defaultStatusOptions,
+  isDateView,
   nextColor,
   propsOf,
   readProperties,
@@ -143,7 +144,19 @@ export function defaultGroupBy(doc: Y.Doc): string | undefined {
   return (properties.find((p) => p.type === 'status') ?? properties.find((p) => p.type === 'select'))?.id
 }
 
-/** Adds a view after the others and returns its id. A board gets a property to group by. */
+/**
+ * The date property a calendar or timeline places rows by: the first date property, or a new
+ * "Date" one when the database has none (as Notion does).
+ */
+export function dateByFor(doc: Y.Doc): string {
+  const existing = readProperties(doc).find((p) => p.type === 'date')
+  return existing?.id ?? addProperty(doc, 'date', 'Date').id
+}
+
+/**
+ * Adds a view after the others and returns its id. A board gets a property to group by; a
+ * calendar or timeline a date property, and shows only the title at first (as in Notion).
+ */
 export function addView(doc: Y.Doc, type: View['type'], copyOf?: View): string {
   const views = readViews(doc)
   const id = crypto.randomUUID()
@@ -151,6 +164,10 @@ export function addView(doc: Y.Doc, type: View['type'], copyOf?: View): string {
   const view: View = { ...base, id, order: orderBetween(views.at(-1)?.order) }
   if (view.type === 'board' && !view.groupBy) view.groupBy = defaultGroupBy(doc)
   doc.transact(() => {
+    if (isDateView(view.type) && !view.dateBy) {
+      view.dateBy = dateByFor(doc)
+      if (!copyOf) view.hidden = readProperties(doc).filter((p) => p.id !== TITLE_ID).map((p) => p.id)
+    }
     // The default view of an old database is not stored yet: store it, so it stays.
     for (const v of views) if (!viewsOf(doc).has(v.id)) viewsOf(doc).set(v.id, v)
     viewsOf(doc).set(id, view)

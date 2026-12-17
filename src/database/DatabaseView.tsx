@@ -3,17 +3,19 @@ import type * as Y from 'yjs'
 import { Icon } from '../components/icons/Icon'
 import { Popover } from '../components/Popover'
 import { addRow, updateView } from '../db/databases'
-import { TITLE_ID, viewProperties, type Property, type View } from '../db/dbModel'
+import { isDateView, TITLE_ID, viewProperties, type Property, type PropValue, type View } from '../db/dbModel'
 import { useDatabaseShape } from '../db/hooks'
 import { usePages } from '../pagesContext'
 import { openViews } from '../prefs'
 import { openPage } from '../router'
 import { BoardView } from './BoardView'
+import { CalendarView } from './CalendarView'
 import { FilterButtons, FilterChips } from './FilterBar'
-import { typeIcons } from './format'
+import { dayOf, typeIcons } from './format'
 import { ListView } from './ListView'
 import { valuesForNewRow, viewRows } from './query'
 import { TableView } from './TableView'
+import { TimelineView } from './TimelineView'
 import type { ViewProps } from './viewProps'
 import { ViewTabs } from './ViewTabs'
 
@@ -40,7 +42,7 @@ function PropertiesPanel({ database, view, properties, anchor, onClose }: { data
   )
 }
 
-const layouts = { table: TableView, board: BoardView, list: ListView }
+const layouts = { table: TableView, board: BoardView, list: ListView, calendar: CalendarView, timeline: TimelineView }
 
 /**
  * A database page's body: its views as tabs, the toolbar, the filters and sorts in use, and
@@ -58,7 +60,10 @@ export function DatabaseView({ databaseId, database, editable }: { databaseId: s
 
   const select = (viewId: string) => openViews.set({ ...openViews.get(), [databaseId]: viewId })
   const groupBy = view.groupBy ? properties.find((p) => p.id === view.groupBy) : undefined
-  const onNewRow = (groupKey?: string) => addRow(databaseId, { after: rows.at(-1)?.id, props: valuesForNewRow(view, properties, groupBy, groupKey) })
+  const onNewRow = (groupKey?: string, values?: Record<string, PropValue>) =>
+    addRow(databaseId, { after: rows.at(-1)?.id, props: { ...valuesForNewRow(view, properties, groupBy, groupKey), ...values } })
+  // "New" in a calendar or timeline places the page on today, so it shows there.
+  const newPage = () => onNewRow(undefined, isDateView(view.type) && view.dateBy ? { [view.dateBy]: { start: dayOf(new Date()) } } : undefined).then(openPage)
 
   const props: ViewProps = { databaseId, database, view, properties, rows, editable, onNewRow }
   const Layout = layouts[view.type] ?? TableView
@@ -74,7 +79,7 @@ export function DatabaseView({ databaseId, database, editable }: { databaseId: s
             <span className="only-wide">Properties</span>
           </button>
           {editable && (
-            <button type="button" className="primary-button db-new" onClick={() => void onNewRow().then(openPage)}>
+            <button type="button" className="primary-button db-new" onClick={() => void newPage()}>
               New
             </button>
           )}

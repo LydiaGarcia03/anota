@@ -1,6 +1,6 @@
 import type * as Y from 'yjs'
 import type { PageRow } from '../db/database'
-import type { Property, View } from '../db/dbModel'
+import type { Property, PropValue, View } from '../db/dbModel'
 
 /** What every database view (table, board, list) gets from DatabaseView. */
 export interface ViewProps {
@@ -12,6 +12,6 @@ export interface ViewProps {
   /** The rows the view shows: filtered and sorted. */
   rows: PageRow[]
   editable: boolean
-  /** Adds a row that shows in this view (and in `groupKey`'s group); returns its id. */
-  onNewRow: (groupKey?: string) => Promise<string>
+  /** Adds a row that shows in this view (and in `groupKey`'s group, with `values`); returns its id. */
+  onNewRow: (groupKey?: string, values?: Record<string, PropValue>) => Promise<string>
 }

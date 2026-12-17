@@ -3,11 +3,11 @@ import type * as Y from 'yjs'
 import { Icon } from '../components/icons/Icon'
 import { askConfirm } from '../components/overlays'
 import { Popover } from '../components/Popover'
-import { addView, defaultGroupBy, deleteView, updateView } from '../db/databases'
-import { GROUPABLE, viewTypeNames, type Property, type View, type ViewType } from '../db/dbModel'
+import { addView, dateByFor, defaultGroupBy, deleteView, updateView } from '../db/databases'
+import { GROUPABLE, isDateView, viewTypeNames, type Property, type View, type ViewType } from '../db/dbModel'
 import { viewIcons } from './format'
 
-const TYPES: ViewType[] = ['table', 'board', 'list']
+const TYPES: ViewType[] = ['table', 'board', 'list', 'calendar', 'timeline']
 
 interface TabsProps {
   database: Y.Doc
@@ -24,8 +24,12 @@ function ViewMenu({ database, view, views, properties, anchor, onClose, onSelect
   const rename = (name: string) => name.trim() && name !== view.name && updateView(database, view.id, { name: name.trim() })
   const setLayout = (type: ViewType) => {
     const renamed = view.name === viewTypeNames[view.type] ? { name: viewTypeNames[type] } : {}
-    updateView(database, view.id, { type, ...renamed, groupBy: type === 'board' ? (view.groupBy ?? defaultGroupBy(database)) : view.groupBy })
+    database.transact(() => {
+      const dateBy = isDateView(type) && !view.dateBy ? dateByFor(database) : view.dateBy
+      updateView(database, view.id, { type, ...renamed, dateBy, groupBy: type === 'board' ? (view.groupBy ?? defaultGroupBy(database)) : view.groupBy })
+    })
   }
+  const dates = properties.filter((p) => p.type === 'date')
   return (
     <Popover anchor={anchor} label={`View ${view.name}`} className="menu view-menu" onClose={onClose}>
       <input
@@ -44,6 +48,20 @@ function ViewMenu({ database, view, views, properties, anchor, onClose, onSelect
           </button>
         ))}
       </div>
+      {isDateView(view.type) && (
+        <label className="menu-item menu-select">
+          <Icon name="propDate" />
+          <span>Show {view.type} by</span>
+          <select aria-label={`Show ${view.type} by`} value={view.dateBy ?? ''} onChange={(event) => updateView(database, view.id, { dateBy: event.target.value })}>
+            {dates.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!isDateView(view.type) && (
       <label className="menu-item menu-select">
         <Icon name="layers" />
         <span>Group by</span>
@@ -60,6 +78,7 @@ function ViewMenu({ database, view, views, properties, anchor, onClose, onSelect
           ))}
         </select>
       </label>
+      )}
       <button type="button" className="menu-item" onClick={() => (onSelect(addView(database, view.type, view)), onClose())}>
         <Icon name="duplicate" />
         Duplicate view

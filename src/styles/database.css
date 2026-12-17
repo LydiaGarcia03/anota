@@ -364,6 +364,323 @@
   font-size: 14px;
 }
 
+/* Calendar (docs/mock/07-database-calendar.png). */
+.db-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 0 12px;
+}
+
+.db-calendar-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.db-calendar-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.db-scale {
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.db-month {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.db-month-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.db-month-week + .db-month-week {
+  border-top: 1px solid var(--line);
+}
+
+.db-weekday {
+  padding: 6px 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.db-weekday + .db-weekday,
+.db-day + .db-day {
+  border-left: 1px solid var(--line);
+}
+
+.db-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 88px;
+  padding: 6px 6px 8px;
+}
+
+.db-day.is-outside {
+  background: var(--side);
+}
+
+.db-day.is-drop {
+  background: var(--accent-bg);
+}
+
+.db-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+}
+
+.db-day-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.db-day-number.is-today {
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.db-day-add {
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+}
+
+.db-day:hover .db-day-add,
+.db-day-add:focus-visible {
+  opacity: 1;
+}
+
+.db-event {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--tag-blue-bg);
+  color: var(--tag-blue);
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: left;
+  user-select: none;
+}
+
+.db-event:hover {
+  filter: brightness(1.15);
+}
+
+.db-event.is-dragged {
+  opacity: 0.5;
+}
+
+.db-calendar.is-dragging,
+.db-timeline.is-dragging {
+  cursor: grabbing;
+}
+
+.db-event-title {
+  overflow-wrap: anywhere;
+}
+
+.db-event-title.is-untitled,
+.db-span-title.is-untitled {
+  opacity: 0.7;
+}
+
+.db-event-prop {
+  display: flex;
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.db-event-input {
+  border: 1px solid var(--accent);
+  outline: none;
+}
+
+/* Timeline. */
+.db-timeline-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.db-timeline-canvas {
+  position: relative;
+}
+
+.db-timeline-months,
+.db-timeline-days {
+  position: relative;
+  height: 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.db-timeline-month {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--line);
+}
+
+.db-timeline-month span {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  padding: 5px 8px 0;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-timeline-days span {
+  position: absolute;
+  top: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.db-timeline-days span.is-weekend {
+  opacity: 0.6;
+}
+
+.db-timeline-days span.is-today {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.db-lanes {
+  position: relative;
+  min-height: 200px;
+  padding: 8px 0 24px;
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: var(--day) 100%;
+}
+
+.is-month .db-lanes {
+  background-size: calc(var(--day) * 7) 100%;
+}
+
+.is-year .db-lanes {
+  background-image: none;
+}
+
+.db-today-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.db-lane {
+  position: relative;
+  height: 38px;
+}
+
+.db-span {
+  position: absolute;
+  top: 4px;
+  display: flex;
+  height: 30px;
+  min-width: 8px;
+  border-radius: 6px;
+  background: var(--tag-blue-bg);
+}
+
+.db-span.is-dragged {
+  outline: 2px solid var(--accent);
+}
+
+.db-span-body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--tag-blue);
+  font-size: 13px;
+  white-space: nowrap;
+  user-select: none;
+  /* The title shows past a short bar, as in Notion. */
+  overflow: visible;
+}
+
+.db-span-body:hover {
+  filter: brightness(1.15);
+}
+
+.db-span-title {
+  font-weight: 500;
+}
+
+.db-span-prop {
+  display: flex;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.db-span-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.db-span-edge.is-start {
+  left: -2px;
+}
+
+.db-span-edge.is-end {
+  right: -2px;
+}
+
+.db-span-input {
+  padding: 0 10px;
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+
 /* List. */
 .db-list {
   margin: 0;
@@ -939,6 +1256,46 @@ button.row-prop-value:not(:disabled):hover,
 
   .db-list-props {
     display: none;
+  }
+
+  /* Phone: the month grid stays, with smaller days; events show their title only. */
+  .db-day {
+    min-height: 64px;
+    padding: 4px 2px;
+  }
+
+  .db-weekday {
+    padding: 6px 2px;
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .db-day-head {
+    justify-content: center;
+  }
+
+  .db-day-add {
+    display: none;
+  }
+
+  .db-event {
+    padding: 2px 3px;
+    font-size: 11px;
+  }
+
+  .db-event-title {
+    overflow: hidden;
+    overflow-wrap: normal;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .db-event-prop {
+    display: none;
+  }
+
+  .db-calendar-head {
+    flex-wrap: wrap;
   }
 
   .db-cell,
