@@ -27,10 +27,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      # The Google client ID is in app.config.json (public by design, see docs/decisions.md).
       - run: npm run build
-        env:
-          # Public by design (protected by its authorized origins). Empty until Phase 5: sync stays hidden.
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
