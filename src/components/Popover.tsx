@@ -38,19 +38,38 @@ export function Popover({ anchor, onClose, label, className, role = 'dialog', ch
     setPosition({ left, top })
   }, [anchor])
 
+  // The focus goes in once the panel is placed: a hidden element can't take it.
+  const focused = useRef(false)
+  useEffect(() => {
+    if (!position || focused.current) return
+    focused.current = true
+    const panel = ref.current
+    if (panel?.contains(document.activeElement)) return
+    // A text field first (e.g. a search above a list of buttons), then the first control.
+    const first =
+      panel?.querySelector<HTMLElement>('input:not([type="checkbox"]):not([disabled]), textarea') ??
+      panel?.querySelector<HTMLElement>('button, input, [tabindex="0"]')
+    ;(first ?? panel)?.focus()
+  }, [position])
+
   useEffect(() => {
     const panel = ref.current
     const returnTo = anchor instanceof HTMLElement ? anchor : (document.activeElement as HTMLElement | null)
-    const first = panel?.querySelector<HTMLElement>('[autofocus], input, button, [tabindex="0"]')
-    ;(first ?? panel)?.focus()
+    /** A popover opened from this one (e.g. an option's menu) sits after it in the page. */
+    const isTopmost = () => {
+      const all = document.querySelectorAll('.popover')
+      return all[all.length - 1] === panel
+    }
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Element
-      // A confirmation asked from inside the popover doesn't close it.
-      if (!panel?.contains(target) && !target.closest?.('[data-confirm]')) closeRef.current()
+      // A confirmation asked from inside the popover doesn't close it, nor a click in a popover opened from it.
+      const inner = target.closest?.('.popover')
+      const opened = !!inner && inner !== panel && !!panel && !!(panel.compareDocumentPosition(inner) & Node.DOCUMENT_POSITION_FOLLOWING)
+      if (!panel?.contains(target) && !target.closest?.('[data-confirm]') && !opened) closeRef.current()
     }
-    // Esc also works when the focus stayed outside (e.g. after a right click).
+    // Esc also works when the focus stayed outside (e.g. after a right click); it closes only the top one.
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('[data-confirm]')) {
+      if (event.key === 'Escape' && !event.defaultPrevented && isTopmost() && !document.querySelector('[data-confirm]')) {
         event.preventDefault()
         closeRef.current()
       }
