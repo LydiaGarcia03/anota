@@ -3,12 +3,19 @@ import type * as Y from 'yjs'
 import { Icon } from '../components/icons/Icon'
 import { Popover } from '../components/Popover'
 import { addRow, updateView } from '../db/databases'
+import { TITLE_ID, viewProperties, type Property, type View } from '../db/dbModel'
 import { useDatabaseShape } from '../db/hooks'
-import { TITLE_ID, type Property, type View } from '../db/dbModel'
 import { usePages } from '../pagesContext'
+import { openViews } from '../prefs'
 import { openPage } from '../router'
+import { BoardView } from './BoardView'
+import { FilterButtons, FilterChips } from './FilterBar'
 import { typeIcons } from './format'
+import { ListView } from './ListView'
+import { valuesForNewRow, viewRows } from './query'
 import { TableView } from './TableView'
+import type { ViewProps } from './viewProps'
+import { ViewTabs } from './ViewTabs'
 
 /** "Properties": which properties the view shows. */
 function PropertiesPanel({ database, view, properties, anchor, onClose }: { database: Y.Doc; view: View; properties: Property[]; anchor: HTMLElement; onClose: () => void }) {
@@ -26,59 +33,56 @@ function PropertiesPanel({ database, view, properties, anchor, onClose }: { data
         <label key={property.id} className="menu-item menu-switch">
           <Icon name={typeIcons[property.type]} />
           <span>{property.name}</span>
-          <input
-            type="checkbox"
-            checked={!hidden.has(property.id)}
-            disabled={property.id === TITLE_ID}
-            onChange={() => toggle(property.id)}
-          />
+          <input type="checkbox" checked={!hidden.has(property.id)} disabled={property.id === TITLE_ID} onChange={() => toggle(property.id)} />
         </label>
       ))}
     </Popover>
   )
 }
 
+const layouts = { table: TableView, board: BoardView, list: ListView }
+
 /**
- * A database page's body: its views as tabs, the toolbar and the current view
- * (docs/mock/05-database-table.png).
+ * A database page's body: its views as tabs, the toolbar, the filters and sorts in use, and
+ * the current view (docs/mock/05 to 07-database-*.png).
  */
 export function DatabaseView({ databaseId, database, editable }: { databaseId: string; database: Y.Doc; editable: boolean }) {
-  const { properties, views } = useDatabaseShape(database)
+  const shape = useDatabaseShape(database)
   const tree = usePages()
-  const [viewId, setViewId] = useState<string>()
+  const chosen = openViews.use()[databaseId]
   const [propertiesAnchor, setPropertiesAnchor] = useState<HTMLElement>()
-  const view = views.find((v) => v.id === viewId) ?? views[0]
-  const rows = tree.childrenOf.get(databaseId) ?? []
+  const [newFilter, setNewFilter] = useState<string>()
+  const view = shape.views.find((v) => v.id === chosen) ?? shape.views[0]
+  const properties = viewProperties(view, shape.properties)
+  const rows = viewRows(view, properties, tree.childrenOf.get(databaseId) ?? [])
 
-  const newRow = async () => openPage(await addRow(databaseId))
+  const select = (viewId: string) => openViews.set({ ...openViews.get(), [databaseId]: viewId })
+  const groupBy = view.groupBy ? properties.find((p) => p.id === view.groupBy) : undefined
+  const onNewRow = (groupKey?: string) => addRow(databaseId, { after: rows.at(-1)?.id, props: valuesForNewRow(view, properties, groupBy, groupKey) })
+
+  const props: ViewProps = { databaseId, database, view, properties, rows, editable, onNewRow }
+  const Layout = layouts[view.type] ?? TableView
 
   return (
     <section className="database" aria-label="Database">
       <div className="db-bar">
-        <div className="db-tabs" role="tablist" aria-label="Views">
-          {views.map((v) => (
-            <button key={v.id} type="button" role="tab" aria-selected={v.id === view.id} className="db-tab" onClick={() => setViewId(v.id)}>
-              <Icon name="table" />
-              {v.name}
-            </button>
-          ))}
-        </div>
+        <ViewTabs database={database} views={shape.views} current={view} properties={properties} editable={editable} onSelect={select} />
         <div className="db-tools">
-          <button type="button" className="text-button db-tool" aria-haspopup="dialog" onClick={(event) => setPropertiesAnchor(event.currentTarget)}>
+          <FilterButtons database={database} view={view} properties={properties} editable={editable} onFilterAdded={setNewFilter} />
+          <button type="button" className="text-button db-tool" aria-label="Properties" title="Properties" aria-haspopup="dialog" onClick={(event) => setPropertiesAnchor(event.currentTarget)}>
             <Icon name="more" />
             <span className="only-wide">Properties</span>
           </button>
           {editable && (
-            <button type="button" className="primary-button db-new" onClick={() => void newRow()}>
+            <button type="button" className="primary-button db-new" onClick={() => void onNewRow().then(openPage)}>
               New
             </button>
           )}
         </div>
       </div>
-      <TableView databaseId={databaseId} database={database} view={view} properties={properties} rows={rows} editable={editable} />
-      {propertiesAnchor && (
-        <PropertiesPanel database={database} view={view} properties={properties} anchor={propertiesAnchor} onClose={() => setPropertiesAnchor(undefined)} />
-      )}
+      <FilterChips database={database} view={view} properties={properties} editable={editable} openFilter={newFilter} onOpened={() => setNewFilter(undefined)} />
+      <Layout key={view.id} {...props} />
+      {propertiesAnchor && <PropertiesPanel database={database} view={view} properties={properties} anchor={propertiesAnchor} onClose={() => setPropertiesAnchor(undefined)} />}
     </section>
   )
 }

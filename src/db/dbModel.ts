@@ -44,7 +44,35 @@ export interface DateValue {
 
 export type PropValue = string | number | boolean | string[] | DateValue | null
 
-export type ViewType = 'table'
+export type ViewType = 'table' | 'board' | 'list'
+
+export type FilterOp =
+  | 'contains'
+  | 'notContains'
+  | 'is'
+  | 'isNot'
+  | 'isEmpty'
+  | 'isNotEmpty'
+  | 'gt'
+  | 'lt'
+  | 'gte'
+  | 'lte'
+  | 'before'
+  | 'after'
+
+/** One condition; a view shows the rows that meet all of them. */
+export interface Filter {
+  id: string
+  propertyId: string
+  op: FilterOp
+  /** Text, a number, an option id, `YYYY-MM-DD` or a boolean, by type. */
+  value?: string | number | boolean
+}
+
+export interface Sort {
+  propertyId: string
+  direction: 'asc' | 'desc'
+}
 
 export interface View {
   id: string
@@ -55,7 +83,20 @@ export interface View {
   hidden?: string[]
   /** Column widths in pixels, by property id. */
   widths?: Record<string, number>
+  /** Property ids in this view's order; properties not listed follow in their own order. */
+  columns?: string[]
+  filters?: Filter[]
+  sorts?: Sort[]
+  /** Groups the rows by this property (board: its columns). */
+  groupBy?: string
+  /** Group keys folded (table) or hidden (board). */
+  collapsed?: string[]
 }
+
+/** Types a view can group by. */
+export const GROUPABLE: PropertyType[] = ['select', 'status', 'multiSelect', 'checkbox']
+
+export const viewTypeNames: Record<ViewType, string> = { table: 'Table', board: 'Board', list: 'List' }
 
 /** The title is a property too, kept in the page's `meta.title`. */
 export const TITLE_ID = 'title'
@@ -65,6 +106,14 @@ export const viewsOf = (doc: Y.Doc) => doc.getMap<View>('views')
 export const propsOf = (doc: Y.Doc) => doc.getMap<PropValue>('props')
 
 const byOrder = <T extends { order: string; id: string }>(a: T, b: T) => (a.order !== b.order ? (a.order < b.order ? -1 : 1) : a.id < b.id ? -1 : 1)
+
+/** The properties in a view's order (the title first unless the view moved it). */
+export function viewProperties(view: View, properties: Property[]): Property[] {
+  if (!view.columns?.length) return properties
+  const byId = new Map(properties.map((p) => [p.id, p]))
+  const listed = view.columns.flatMap((id) => byId.get(id) ?? [])
+  return [...listed, ...properties.filter((p) => !view.columns!.includes(p.id))]
+}
 
 /** The properties, the title first, then in their order. */
 export function readProperties(doc: Y.Doc): Property[] {

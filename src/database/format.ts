@@ -1,6 +1,6 @@
 import type { UiIconName } from '../components/icons/paths'
 import type { PageRow } from '../db/database'
-import { TITLE_ID, valueAs, type DateValue, type Property, type PropertyType, type PropValue, type SelectOption } from '../db/dbModel'
+import { TITLE_ID, valueAs, type DateValue, type Property, type PropertyType, type PropValue, type SelectOption, type ViewType } from '../db/dbModel'
 
 // How database values look (no components here: they are in cells.tsx).
 
@@ -17,6 +17,8 @@ export const typeIcons: Record<PropertyType, UiIconName> = {
   email: 'propEmail',
   phone: 'propPhone',
 }
+
+export const viewIcons: Record<ViewType, UiIconName> = { table: 'table', board: 'board', list: 'propMulti' }
 
 /** `YYYY-MM-DD` as a local date. */
 export function parseDay(day: string): Date | undefined {

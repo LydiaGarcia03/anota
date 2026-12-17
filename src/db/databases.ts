@@ -8,6 +8,7 @@ import {
   schemaOf,
   TITLE_ID,
   typeNames,
+  viewTypeNames,
   viewsOf,
   type PropertyType,
   type PropValue,
@@ -129,5 +130,35 @@ export function deleteOption(doc: Y.Doc, propertyId: string, optionId: string) {
 
 export function updateView(doc: Y.Doc, id: string, patch: Partial<Omit<View, 'id'>>) {
   const current = readViews(doc).find((v) => v.id === id)
-  if (current) viewsOf(doc).set(id, { ...current, ...patch })
+  if (!current) return
+  const next = { ...current, ...patch }
+  // `undefined` would be stored as a key without value: drop it.
+  for (const key of Object.keys(next) as (keyof View)[]) if (next[key] === undefined) delete next[key]
+  viewsOf(doc).set(id, next)
+}
+
+/** The property a board groups by when none is chosen: the first status or select. */
+export function defaultGroupBy(doc: Y.Doc): string | undefined {
+  const properties = readProperties(doc)
+  return (properties.find((p) => p.type === 'status') ?? properties.find((p) => p.type === 'select'))?.id
+}
+
+/** Adds a view after the others and returns its id. A board gets a property to group by. */
+export function addView(doc: Y.Doc, type: View['type'], copyOf?: View): string {
+  const views = readViews(doc)
+  const id = crypto.randomUUID()
+  const base: View = copyOf ? { ...structuredClone(copyOf), name: `${copyOf.name} copy` } : { id, name: viewTypeNames[type], type, order: '' }
+  const view: View = { ...base, id, order: orderBetween(views.at(-1)?.order) }
+  if (view.type === 'board' && !view.groupBy) view.groupBy = defaultGroupBy(doc)
+  doc.transact(() => {
+    // The default view of an old database is not stored yet: store it, so it stays.
+    for (const v of views) if (!viewsOf(doc).has(v.id)) viewsOf(doc).set(v.id, v)
+    viewsOf(doc).set(id, view)
+  })
+  return id
+}
+
+/** Deletes a view; the last one stays. */
+export function deleteView(doc: Y.Doc, id: string) {
+  if (readViews(doc).length > 1) viewsOf(doc).delete(id)
 }

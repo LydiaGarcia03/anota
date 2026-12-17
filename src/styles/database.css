@@ -61,6 +61,363 @@
   padding: 5px 14px;
 }
 
+.db-tool.is-active,
+.db-tool.is-active .icon {
+  color: var(--accent);
+}
+
+.db-tab-add {
+  align-self: center;
+  margin-left: 2px;
+}
+
+.db-view-picker .db-tab {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.db-view-chevron {
+  transform: rotate(90deg);
+}
+
+/* Sorts and filters in use, under the toolbar. */
+.db-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0 0;
+}
+
+.db-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.db-chip-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.filter-editor,
+.sort-editor {
+  width: 300px;
+}
+
+.filter-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.filter-head select,
+.sort-row select,
+.menu-select select {
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.filter-head .icon-button {
+  margin-left: auto;
+}
+
+.sort-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+}
+
+.sort-row select:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-select select {
+  margin-left: auto;
+  max-width: 140px;
+}
+
+/* View settings: the layouts as three tiles. */
+.layout-choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 0 4px 6px;
+}
+
+.layout-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.layout-choice[aria-checked='true'] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.view-menu {
+  width: 260px;
+}
+
+/* Groups (table and list). */
+.db-group {
+  margin-top: 16px;
+}
+
+.db-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+}
+
+.db-group-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+}
+
+.db-group-toggle:hover {
+  background: var(--hover);
+}
+
+.db-group-toggle .icon.is-open,
+.db-group-toggle .icon {
+  transition: transform 0.15s;
+}
+
+.db-group-toggle .icon.is-open {
+  transform: rotate(90deg);
+}
+
+.db-group-name {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.db-group-count {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* A column header being dragged over: a line where it would land. */
+.db-table th.is-drop {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* Board (docs/mock/06-database-board.png). */
+.db-board {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 12px;
+  overflow-x: auto;
+}
+
+.db-column {
+  flex: none;
+  width: 280px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--side);
+}
+
+.db-column.is-drop {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.db-column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 6px;
+}
+
+.db-column-hide {
+  opacity: 0;
+}
+
+.db-column-head:hover .db-column-hide,
+.db-column-hide:focus-visible {
+  opacity: 1;
+}
+
+.db-card {
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--pop);
+}
+
+.db-card[data-drop-before] {
+  box-shadow: 0 -3px 0 var(--accent);
+}
+
+.db-card-open {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.db-card-open:hover {
+  background: var(--hover);
+}
+
+.db-card-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.db-card-title .is-untitled {
+  color: var(--muted);
+}
+
+.db-card-props {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.db-card-title-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.db-board .db-new-row {
+  border-radius: 6px;
+}
+
+.db-hidden-groups {
+  width: 220px;
+  background: none;
+}
+
+.db-hidden-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+}
+
+.db-hidden-group:hover {
+  background: var(--hover);
+}
+
+.db-empty {
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* List. */
+.db-list {
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+
+.db-list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+}
+
+.db-list-row:hover {
+  background: var(--hover);
+}
+
+.db-list-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-list-title.is-untitled {
+  color: var(--muted);
+}
+
+.db-list-props {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  max-width: 55%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.db-list-props .cell-tags {
+  flex-wrap: nowrap;
+}
+
 /* The table scrolls sideways inside the page, never the page itself. */
 .db-table-scroll {
   overflow-x: auto;
@@ -560,6 +917,28 @@ button.row-prop-value:not(:disabled):hover,
 
   .db-new {
     min-height: 44px;
+  }
+
+  /* Phone (docs/mock/13-phone-database.png): the board's groups one under the other. */
+  .db-board {
+    flex-direction: column;
+    align-items: stretch;
+    overflow: visible;
+  }
+
+  .db-column,
+  .db-hidden-groups {
+    width: auto;
+    padding: 0;
+    background: none;
+  }
+
+  .db-column-hide {
+    opacity: 1;
+  }
+
+  .db-list-props {
+    display: none;
   }
 
   .db-cell,

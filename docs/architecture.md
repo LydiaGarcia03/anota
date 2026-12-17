@@ -56,6 +56,9 @@ Rules:
 - Values: text, URL, email and phone as strings; number; checkbox `true` (unchecked is absent); select and status an option id; multi-select a list of option ids; date `{ start, end? }` as `YYYY-MM-DD`. An empty value is removed from `props`.
 - Deleting a property or an option leaves the old values in the rows, unseen. Nothing is lost if another device still uses it.
 - A database's rows don't hold links in it and don't show in the sidebar tree; they show in search, recents and the breadcrumb.
+- A view (table, board or list) has its own hidden properties, column order (`columns`), filters (all must match), sorts, `groupBy` (select, status, multi-select or checkbox) and `collapsed` groups (folded in a table or list, hidden on a board). Without a sort, rows keep their page order, which a board drag changes. Filtering and grouping run on the index rows: `src/database/query.ts`.
+- A new row gets what makes it show where it was added: its group's value and what an "is"/"contains" filter asks for. Moving a card to another board column changes its value.
+- The view last open in each database is kept on the device (`anota.openViews`), not in the doc.
 
 ## Saving
 

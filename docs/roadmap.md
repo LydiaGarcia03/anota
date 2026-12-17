@@ -60,7 +60,7 @@ What User's heaviest Notion workspace uses is listed in `docs/notion-features.md
 Built in steps. Done so far:
 
 - [x] Step 1: a full-page database (`/` menu: Database), table view, properties text, number, select, multi-select, status, date, checkbox, URL, email, phone; option colors; rename, change type, hide and delete a property; column widths; a row opens as a page with its properties under the title
-- [ ] Step 2: board and list views, view tabs and "+", filter, sort, group, column order
+- [x] Step 2: board and list views, view tabs and "+" (rename, layout, duplicate, delete), filter, sort, group (fold in a table or list, hide on a board), column order by drag, cards dragged between board columns
 - [ ] Step 3: calendar and timeline
 - [ ] Step 4: gallery, side peek, bulk selection, search in a database, inline databases
 - [ ] Step 5: files, formula, button, automatic properties, conditional color, templates, lock, CSV, automations

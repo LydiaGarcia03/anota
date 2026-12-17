@@ -45,10 +45,12 @@ interface PropertyMenuProps {
   onClose: () => void
   /** Hides the property in the current view. */
   onHide?: () => void
+  /** Sorts the current view by this property. */
+  onSort?: (direction: 'asc' | 'desc') => void
 }
 
 /** A column header's menu: rename, change the type, hide, delete. */
-export function PropertyMenu({ database, property, anchor, onClose, onHide }: PropertyMenuProps) {
+export function PropertyMenu({ database, property, anchor, onClose, onHide, onSort }: PropertyMenuProps) {
   const [choosingType, setChoosingType] = useState(false)
   const isTitle = property.type === 'title'
   const rename = (name: string) => {
@@ -90,6 +92,21 @@ export function PropertyMenu({ database, property, anchor, onClose, onHide }: Pr
               <span className="menu-item-hint">{typeNames[property.type]}</span>
             </button>
           )}
+          {onSort &&
+            (['asc', 'desc'] as const).map((direction) => (
+              <button
+                key={direction}
+                type="button"
+                className="menu-item"
+                onClick={() => {
+                  onSort(direction)
+                  onClose()
+                }}
+              >
+                <Icon name={direction === 'asc' ? 'arrowUp' : 'arrowDown'} />
+                {direction === 'asc' ? 'Sort ascending' : 'Sort descending'}
+              </button>
+            ))}
           {onHide && !isTitle && (
             <button
               type="button"

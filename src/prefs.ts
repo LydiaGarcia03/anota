@@ -61,7 +61,10 @@ export function addRecent(pageId: string) {
   recentPages.set([pageId, ...list.filter((id) => id !== pageId)].slice(0, MAX_RECENTS))
 }
 
-export const sidebarHidden = createPref<boolean>('anota.sidebarHidden', false)
+/** The view last open in each database on this device (database id → view id). */
+export const openViews = createPref<Record<string, string>>('anota.openViews', {})
+
+export const sidebarHidden =createPref<boolean>('anota.sidebarHidden', false)
 
 /** Toggle blocks left open on this device (ids). Closed is the default and isn't stored. */
 export const openToggles = createPref<string[]>('anota.openToggles', [])
