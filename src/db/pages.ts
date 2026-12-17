@@ -1,6 +1,7 @@
 import { appendBlocks, findBlockXml, hasPageLink, newBlockXml, removePageLinks } from './blocksXml'
+import type * as Y from 'yjs'
 import { notifyLocalChange } from './changes'
-import { db } from './database'
+import { db, type PageKind } from './database'
 import { acquireDoc, changeDoc, createDoc, forgetDocs, releaseDoc } from './docs'
 import { orderBetween } from './order'
 import { contentOf, writeMeta } from './pageMeta'
@@ -32,17 +33,22 @@ async function orderFor({ parentId, before, after }: Placement, movingId?: strin
  * Creates a page and returns its id. Inside a page, a link to it is added at the end of the
  * parent, unless `linkInParent` is false (the editor inserts the link where the cursor is).
  */
-export async function createPage(placement: Placement, options: { linkInParent?: boolean; title?: string } = {}): Promise<string> {
+export async function createPage(
+  placement: Placement,
+  options: { linkInParent?: boolean; title?: string; kind?: PageKind; init?: (doc: Y.Doc) => void } = {},
+): Promise<string> {
   const id = crypto.randomUUID()
   const now = Date.now()
   const order = await orderFor(placement)
+  // A database's pages are its rows: the database lists them, it holds no links.
+  const inDatabase = !!placement.parentId && (await db.pages.get(placement.parentId))?.kind === 'database'
   await createDoc(id, (doc) => {
     writeMeta(doc, {
       title: options.title ?? '',
       icon: '',
       parentId: placement.parentId,
       order,
-      kind: 'page',
+      kind: options.kind ?? 'page',
       favorite: false,
       createdAt: now,
       movedAt: now,
@@ -50,8 +56,9 @@ export async function createPage(placement: Placement, options: { linkInParent?:
     })
     // The first block gets a random id: BlockNote would give every page the same one.
     appendBlocks(contentOf(doc), [newBlockXml('paragraph')])
+    options.init?.(doc)
   })
-  if (placement.parentId && options.linkInParent !== false) {
+  if (placement.parentId && options.linkInParent !== false && !inDatabase) {
     await changeDoc(placement.parentId, (doc) => appendBlocks(contentOf(doc), [newBlockXml('pageLink', { pageId: id })]))
   }
   return id
@@ -87,7 +94,7 @@ export async function movePage(id: string, placement: Placement): Promise<boolea
   await changeDoc(id, (doc) => writeMeta(doc, { parentId: placement.parentId, order, movedAt: Date.now() }))
   if (oldParentId !== placement.parentId) {
     if (oldParentId) await changeDoc(oldParentId, (doc) => removePageLinks(contentOf(doc), id))
-    if (placement.parentId) {
+    if (placement.parentId && tree.byId.get(placement.parentId)?.kind !== 'database') {
       await changeDoc(placement.parentId, (doc) => {
         const content = contentOf(doc)
         if (!hasPageLink(content, id)) appendBlocks(content, [newBlockXml('pageLink', { pageId: id })])

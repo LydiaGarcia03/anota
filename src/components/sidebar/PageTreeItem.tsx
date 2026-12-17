@@ -20,7 +20,8 @@ interface PageTreeItemProps {
 export function PageTreeItem({ page, depth, currentId }: PageTreeItemProps) {
   const tree = usePages()
   const expanded = expandedPages.use().includes(page.id)
-  const children = tree.childrenOf.get(page.id) ?? []
+  // A database's pages are its rows: they show in the database, not in the tree.
+  const children = page.kind === 'database' ? [] : (tree.childrenOf.get(page.id) ?? [])
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | { x: number; y: number }>()
   const [iconAnchor, setIconAnchor] = useState<HTMLElement>()
   const [renaming, setRenaming] = useState(false)

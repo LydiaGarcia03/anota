@@ -1,5 +1,6 @@
 import * as Y from 'yjs'
 import type { PageKind, PageRow, SearchBlock } from './database'
+import { readProps } from './dbModel'
 
 // The page's Y.Doc has two parts (docs/architecture.md): `content` (the blocks) and `meta`.
 
@@ -123,5 +124,5 @@ export function photosOf(doc: Y.Doc): string[] {
 
 export function pageRowOf(id: string, doc: Y.Doc, updatedAt: number): PageRow {
   const { cover: _cover, coverY: _coverY, ...indexed } = readMeta(doc)
-  return { id, ...indexed, updatedAt, blocks: contentBlocks(doc), photos: photosOf(doc) }
+  return { id, ...indexed, updatedAt, blocks: contentBlocks(doc), photos: photosOf(doc), props: readProps(doc) }
 }

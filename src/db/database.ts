@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import type { PropValue } from './dbModel'
 
 // docs/architecture.md. Every schema change goes in a new version with its upgrade; never
 // edit a version that may already exist on a device (.claude/rules/data.md).
@@ -33,6 +34,8 @@ export interface PageRow {
   blocks?: SearchBlock[]
   /** Ids of the photos the page shows (blocks and cover). Missing in rows saved before photos. */
   photos?: string[]
+  /** A database row's property values (src/db/dbModel.ts). Missing or empty for other pages. */
+  props?: Record<string, PropValue>
 }
 
 /** A photo, compressed on the device. It never changes: a new photo gets a new id. */

@@ -24,6 +24,28 @@
   --code-bg: #131516;
   --shadow: rgb(0 0 0 / 45%);
   --scrim: rgb(0 0 0 / 50%);
+
+  /* Option colors of database properties (src/db/dbModel.ts): text and background. */
+  --tag-default: #d4d7d6;
+  --tag-default-bg: #383c3d;
+  --tag-gray: #b4b9b8;
+  --tag-gray-bg: #3d4142;
+  --tag-brown: #d1a98b;
+  --tag-brown-bg: #45352b;
+  --tag-orange: #e9a16b;
+  --tag-orange-bg: #4a3322;
+  --tag-yellow: #e3c06a;
+  --tag-yellow-bg: #463b1f;
+  --tag-green: #95c9a3;
+  --tag-green-bg: #233529;
+  --tag-blue: #8fbbe8;
+  --tag-blue-bg: #22323f;
+  --tag-purple: #bfa3e6;
+  --tag-purple-bg: #352b47;
+  --tag-pink: #e2a0b4;
+  --tag-pink-bg: #402a32;
+  --tag-red: #f0928a;
+  --tag-red-bg: #4a2523;
 }
 
 [data-theme='light'] {
@@ -50,6 +72,27 @@
   --code-bg: #f3f4f2;
   --shadow: rgb(15 20 20 / 14%);
   --scrim: rgb(15 20 20 / 30%);
+
+  --tag-default: #3b403f;
+  --tag-default-bg: #e9ebe8;
+  --tag-gray: #565e5c;
+  --tag-gray-bg: #e3e5e2;
+  --tag-brown: #774c33;
+  --tag-brown-bg: #f0e4dc;
+  --tag-orange: #93490f;
+  --tag-orange-bg: #fbe6d4;
+  --tag-yellow: #765709;
+  --tag-yellow-bg: #f8edc6;
+  --tag-green: #2b6940;
+  --tag-green-bg: #e1f0e5;
+  --tag-blue: #265f95;
+  --tag-blue-bg: #e2edf8;
+  --tag-purple: #683d9e;
+  --tag-purple-bg: #eee5f9;
+  --tag-pink: #96405a;
+  --tag-pink-bg: #f9e5eb;
+  --tag-red: #b3261e;
+  --tag-red-bg: #fbe4e2;
 }
 
 /* Over photos, the same in both themes: the full screen viewer is always dark, and the

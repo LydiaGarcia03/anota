@@ -2,6 +2,7 @@ import { liveQuery } from 'dexie'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import type * as Y from 'yjs'
 import { db } from './database'
+import { readProperties, readViews, schemaOf, viewsOf, type Property, type View } from './dbModel'
 import { acquireDoc, releaseDoc } from './docs'
 import { metaOf, readMeta, type PageMeta } from './pageMeta'
 import { buildTree, type PageTree } from './tree'
@@ -52,6 +53,40 @@ function cachedMeta(doc: Y.Doc): PageMeta {
     metaCache.set(doc, meta)
   }
   return meta
+}
+
+interface DatabaseShape {
+  properties: Property[]
+  views: View[]
+}
+
+const shapeCache = new WeakMap<Y.Doc, DatabaseShape>()
+const readShape = (doc: Y.Doc): DatabaseShape => ({ properties: readProperties(doc), views: readViews(doc) })
+
+/** A database's properties and views, re-read when either changes. */
+export function useDatabaseShape(doc: Y.Doc): DatabaseShape {
+  return useSyncExternalStore(
+    (onChange) => {
+      const observer = () => {
+        shapeCache.set(doc, readShape(doc))
+        onChange()
+      }
+      schemaOf(doc).observe(observer)
+      viewsOf(doc).observe(observer)
+      return () => {
+        schemaOf(doc).unobserve(observer)
+        viewsOf(doc).unobserve(observer)
+      }
+    },
+    () => {
+      let shape = shapeCache.get(doc)
+      if (!shape) {
+        shape = readShape(doc)
+        shapeCache.set(doc, shape)
+      }
+      return shape
+    },
+  )
 }
 
 /** The page's `meta`, re-read when it changes. */

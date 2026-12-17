@@ -4,6 +4,7 @@ import type { DefaultReactSuggestionItem } from '@blocknote/react'
 import type { JSX } from 'react'
 import { HeadingIcon, Icon } from '../components/icons/Icon'
 import { pickPage } from '../components/overlays'
+import { createDatabase } from '../db/databases'
 import { createPage } from '../db/pages'
 import { openPage } from '../router'
 import { requestImagePanel } from './imageActions'
@@ -68,6 +69,19 @@ export function getSlashItems(editor: AnotaEditor, pageId: string): DefaultReact
     },
   }
 
+  const database: DefaultReactSuggestionItem = {
+    title: 'Database',
+    icon: <Icon name="table" />,
+    group: PAGES,
+    aliases: ['table view', 'db', 'collection', 'full page database'],
+    onItemClick: () => {
+      void createDatabase({ parentId: pageId }, { linkInParent: false }).then((id) => {
+        insertOrUpdateBlockForSlashMenu(editor, { type: 'pageLink', props: { pageId: id } })
+        openPage(id)
+      })
+    },
+  }
+
   const linkToPage: DefaultReactSuggestionItem = {
     title: 'Link to page',
     icon: <Icon name="pageLink" />,
@@ -103,6 +117,7 @@ export function getSlashItems(editor: AnotaEditor, pageId: string): DefaultReact
     ...item('quote'),
     ...item('divider'),
     newPage,
+    database,
     linkToPage,
     image,
     ...item('code_block'),

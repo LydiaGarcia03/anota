@@ -57,6 +57,14 @@ How User takes notes today (seen in her current app, with her permission): deep 
 
 What User's heaviest Notion workspace uses is listed in `docs/notion-features.md`.
 
+Built in steps. Done so far:
+
+- [x] Step 1: a full-page database (`/` menu: Database), table view, properties text, number, select, multi-select, status, date, checkbox, URL, email, phone; option colors; rename, change type, hide and delete a property; column widths; a row opens as a page with its properties under the title
+- [ ] Step 2: board and list views, view tabs and "+", filter, sort, group, column order
+- [ ] Step 3: calendar and timeline
+- [ ] Step 4: gallery, side peek, bulk selection, search in a database, inline databases
+- [ ] Step 5: files, formula, button, automatic properties, conditional color, templates, lock, CSV, automations
+
 - [ ] Properties: text, number, select (colored), multi-select, status (with To-do / In progress / Done groups), date, checkbox, URL, email, phone, files
 - [ ] Automatic properties: created time, last edited time, created by and last edited by (always User: one user, no accounts); person holds only User
 - [ ] Formula (also shown as a progress bar) and button (e.g. adds a vote)

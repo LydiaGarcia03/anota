@@ -6,6 +6,8 @@ import { confirmDeleteForever, restoreFromTrash } from '../components/pageAction
 import { usePageDoc, usePageMeta } from '../db/hooks'
 import { writeMeta } from '../db/pageMeta'
 import { ancestorsOf } from '../db/tree'
+import { DatabaseView } from '../database/DatabaseView'
+import { RowProperties } from '../database/RowProperties'
 import { usePages } from '../pagesContext'
 import { openHome } from '../router'
 import { PageEditor } from '../editor/PageEditor'
@@ -45,6 +47,7 @@ function TrashBanner({ pageId }: { pageId: string }) {
 
 function PageBody({ pageId, blockId, doc, inTrash }: PageScreenProps & { doc: Y.Doc }) {
   const meta = usePageMeta(doc)
+  const tree = usePages()
   const isDark = useIsDark()
   const editorRef = useRef<AnotaEditor>(undefined)
   const [iconAnchor, setIconAnchor] = useState<HTMLElement>()
@@ -62,10 +65,12 @@ function PageBody({ pageId, blockId, doc, inTrash }: PageScreenProps & { doc: Y.
   }
 
   const hasCover = !!meta.cover
+  const isDatabase = meta.kind === 'database'
+  const inDatabase = tree.byId.get(meta.parentId)?.kind === 'database'
   return (
     <>
       {hasCover && <PageCover doc={doc} cover={meta.cover} coverY={meta.coverY} editable={!inTrash} />}
-    <article className={hasCover ? 'page has-cover' : 'page'}>
+    <article className={`page${hasCover ? ' has-cover' : ''}${isDatabase ? ' is-database' : ''}`}>
       <div className="page-header">
         {meta.icon && (
           <button type="button" className="page-icon-button" aria-label="Change icon" disabled={inTrash} onClick={(event) => setIconAnchor(event.currentTarget)}>
@@ -107,7 +112,14 @@ function PageBody({ pageId, blockId, doc, inTrash }: PageScreenProps & { doc: Y.
           }}
         />
       </div>
-      <PageEditor key={pageId} pageId={pageId} doc={doc} theme={isDark ? 'dark' : 'light'} blockId={blockId} editable={!inTrash} onReady={onReady} />
+      {isDatabase ? (
+        <DatabaseView databaseId={pageId} database={doc} editable={!inTrash} />
+      ) : (
+        <>
+          {inDatabase && <RowProperties pageId={pageId} databaseId={meta.parentId} editable={!inTrash} />}
+          <PageEditor key={pageId} pageId={pageId} doc={doc} theme={isDark ? 'dark' : 'light'} blockId={blockId} editable={!inTrash} onReady={onReady} />
+        </>
+      )}
       {iconAnchor && (
         <IconPicker anchor={iconAnchor} icon={meta.icon} onChange={(icon) => writeMeta(doc, { icon })} onClose={() => setIconAnchor(undefined)} />
       )}

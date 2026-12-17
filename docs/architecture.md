@@ -21,7 +21,8 @@ There is no server. Phones and computers only meet through Drive files.
 Each page has one **Y.Doc** with two parts:
 
 - `content` (`Y.XmlFragment`): the blocks, edited by BlockNote.
-- `meta` (`Y.Map`): title, icon, cover, parentId, order, kind, favorite, createdAt, trashedAt, and later `props` (a row's property values) and `schema` / `views` (for a database).
+- `meta` (`Y.Map`): title, icon, cover, parentId, order, kind, favorite, createdAt, trashedAt.
+- A database also has `schema` and `views`, and a row `props`, each a `Y.Map` of its own (see Databases).
 
 Everything about a page is in its Y.Doc, so a rename on the phone and an edit on the computer merge the same way as text does.
 
@@ -30,7 +31,7 @@ Dexie database `anota`:
 | Table | Key | Holds |
 | --- | --- | --- |
 | `docs` | pageId | The Y.Doc encoded as one update (`Uint8Array`), updatedAt |
-| `pages` | id | Index derived from `meta` (title, icon, parentId, order, kind, favorite, trashedAt, updatedAt) and, for search, the text of each block with its id and type |
+| `pages` | id | Index derived from `meta` (title, icon, parentId, order, kind, favorite, trashedAt, updatedAt), for search the text of each block with its id and type, the photos it shows and a row's `props` |
 | `deleted` | id | Pages deleted forever and when, so sync deletes them elsewhere (`deleted.json`) |
 | `photos` | id | Blob, type, width, height, size |
 | `sync` | fileName | Drive file id and MD5 at the last sync, and for a page its `docs.updatedAt` then |
@@ -47,6 +48,14 @@ Rules:
 - Trash: `trashedAt` hides the page and the pages inside it; restoring sets it back to 0. "Delete forever" removes the docs and rows of the page and everything inside it, removes its link from the parent, records the ids in `deleted`, and first drops the pages from memory in every tab so no pending save brings them back.
 - The tree and recents read only `pages`. A Y.Doc is loaded only when its page opens.
 - Device preferences (theme, expanded pages, recents) are in localStorage under `anota.*` and don't sync.
+
+## Databases (Phase 6)
+
+- A database is a page of kind `database`. Its Y.Doc holds `schema` (a `Y.Map`: property id → property, with name, type, order and options) and `views` (a `Y.Map`: view id → view, with type, order, hidden properties and column widths). Definitions are plain JSON, replaced whole when they change. Code: `src/db/dbModel.ts` (types, reading), `src/db/databases.ts` (writing), `src/database/` (UI).
+- A row is a page inside it. Its Y.Doc holds `props` (a `Y.Map`: property id → value); the title is the page's `meta.title`. The index copies `props` into `pages.props`, so a table reads only the index.
+- Values: text, URL, email and phone as strings; number; checkbox `true` (unchecked is absent); select and status an option id; multi-select a list of option ids; date `{ start, end? }` as `YYYY-MM-DD`. An empty value is removed from `props`.
+- Deleting a property or an option leaves the old values in the rows, unseen. Nothing is lost if another device still uses it.
+- A database's rows don't hold links in it and don't show in the sidebar tree; they show in search, recents and the breadcrumb.
 
 ## Saving
 
@@ -90,6 +99,7 @@ src/
   components/   UI parts, grouped by area when there are many
   pages/        screens: state and layout only
   editor/       BlockNote schema, custom blocks, slash menu
+  database/     database views, cells and property menus
   db/           Dexie schema, migrations, page tree, search index
   sync/         Google sign-in, Drive REST calls, sync engine
   styles/       one file per area; tokens in base.css
