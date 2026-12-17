@@ -39,9 +39,10 @@ How User takes notes today (seen in her current app, with her permission): deep 
 
 ## Phase 4: Phone and PWA
 
-- [ ] Home screen (recents + tree), bottom bar, formatting bar above the keyboard, "Add block" sheet
-- [ ] Nothing wider than the screen at 360 px, also with larger system fonts
-- [ ] Install button, update in the background, offline notice
+- [x] Home screen (recents + tree), bottom bar, formatting bar above the keyboard, "Add block" sheet
+- [x] Nothing wider than the screen at 360 px, also with larger system fonts
+- [x] Install button, update in the background, offline notice
+- [ ] Checked on User's Android phone: the formatting bar sits above the keyboard, install, update
 
 ## Phase 5: Google Drive sync
 
@@ -52,20 +53,40 @@ How User takes notes today (seen in her current app, with her permission): deep 
 
 ## Phase 6: Databases (after the MVP)
 
-- [ ] Properties: text, number, select, multi-select, status, date, checkbox, URL, email, phone, files
-- [ ] Views: table, board, gallery, list, calendar, each with its own filter, sort, grouping and visible properties
-- [ ] Inline or full page; CSV import and export
+What User's heaviest Notion workspace uses is listed in `docs/notion-features.md`.
+
+- [ ] Properties: text, number, select (colored), multi-select, status (with To-do / In progress / Done groups), date, checkbox, URL, email, phone, files
+- [ ] Automatic properties: created time, last edited time, created by and last edited by (always User: one user, no accounts); person holds only User
+- [ ] Formula (also shown as a progress bar) and button (e.g. adds a vote)
+- [ ] Views: table, board, gallery, list, calendar and timeline (Gantt), each with its own filter, sort, grouping and visible properties; "No date" list in calendar and timeline
+- [ ] View options: wrap content, vertical lines, page icon, conditional color, collapsible groups with counts, view tabs with icons
+- [ ] Rows open in a side peek; properties on top with "show details"; select rows for bulk actions; search inside a database
+- [ ] Inline or full page, with icon and description; database templates; lock database; CSV import and export
+- [ ] Automations: when a property changes or a row is added, set properties (on the device)
 
 ## Phase 7: More writing
 
 - [ ] Columns (license first, see decisions), equations, Mermaid, embeds by link
 - [ ] Templates, backlinks, version history
+- [ ] File block (PDF and others: name, size, open, download)
+- [ ] Image: link on the image, crop; an uploaded image as a page's icon
+- [ ] Page options: duplicate, copy contents, font (default, serif, mono), small text, full width, outline on or off, lock page, word count
 
 ## Phase 8: Advanced
 
-- [ ] Relation, rollup, formula
-- [ ] Timeline, charts, tabs, synced blocks
+- [ ] Relation, rollup
+- [ ] Charts, tabs, synced blocks
+
+## Phase 9: Without a server (proposals, each to confirm with User)
+
+Notion does these with its servers; here they work on the device, at no cost.
+
+- [ ] Comments as User's own notes on a block or page (margin comments), saved in the page, offline
+- [ ] Reminders on dates: a notification while Anota is open, and "Upcoming events" in the sidebar (a closed app can't be woken without a server: the reminder shows when it opens)
+- [ ] Share a page as a file (HTML, PDF, Markdown) through the phone's share menu; a read-only link that carries a short page in the address; after Phase 5, a copy in User's Drive that she shares from Drive
+- [ ] Forms: one to add rows quickly; one for other people, whose answer comes back as a link that adds the row when User opens it
+- [ ] Map view: a world map drawn in the app (public domain), pins by coordinates, offline. Street maps would need outside tiles and a new library: ask first
 
 ## Out of scope
 
-AI, meeting transcription, automations, maps, forms, a public API, sharing, comments and simultaneous editing between people. Sharing would need a backend or a different Drive permission.
+AI, meeting transcription, a public API, and simultaneous editing between people (they need a backend).
